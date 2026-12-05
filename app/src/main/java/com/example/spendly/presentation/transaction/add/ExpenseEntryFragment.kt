@@ -1,0 +1,314 @@
+package com.example.spendly.presentation.transaction.add
+
+import android.app.DatePickerDialog
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.Typeface
+import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
+import androidx.core.os.bundleOf
+import androidx.fragment.app.Fragment
+import com.example.spendly.MainActivity
+import com.example.spendly.R
+import com.example.spendly.data.auth.AuthRepository
+import com.example.spendly.data.transaction.TransactionRepository
+import com.example.spendly.databinding.FragmentExpenseEntryBinding
+import com.example.spendly.domain.transaction.Categories
+import com.example.spendly.domain.transaction.DateLabels
+import com.example.spendly.domain.transaction.MoneyFormat
+import com.example.spendly.domain.transaction.Transaction
+import com.example.spendly.domain.transaction.TransactionType
+import com.example.spendly.domain.transaction.TransactionValidator
+import com.example.spendly.domain.transaction.TxFormError
+import com.example.spendly.presentation.auth.login.LoginFragment
+import com.example.spendly.presentation.transaction.TransactionUi
+import com.example.spendly.utils.NavigationHelper
+import java.time.LocalDate
+
+/**
+ * Màn hình ghi giao dịch (khoản chi / khoản thu). Dùng chung cho thêm mới và sửa:
+ * sửa khi có đối số [ARG_ID].
+ */
+class ExpenseEntryFragment : Fragment() {
+
+    private var _binding: FragmentExpenseEntryBinding? = null
+    private val binding get() = _binding!!
+
+    private val today: LocalDate = LocalDate.now()
+    private var type = TransactionType.EXPENSE
+    private var categoryId: String = Categories.expense.first().id
+    private var date: LocalDate = today
+
+    private var editingId: Long = 0L
+    private val isEditing get() = editingId > 0L
+    private val returnTo: NavigationHelper.Destination
+        get() = runCatching {
+            NavigationHelper.Destination.valueOf(arguments?.getString(ARG_RETURN_TO).orEmpty())
+        }.getOrDefault(NavigationHelper.Destination.HOME)
+
+    private lateinit var userId: String
+    private val repo get() = TransactionRepository.getInstance(requireContext())
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        _binding = FragmentExpenseEntryBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        val user = AuthRepository.getInstance(requireContext()).currentUser()
+        if (user == null) {
+            // Phiên đăng nhập đã mất: quay về đăng nhập, không ghi giao dịch cho "không ai".
+            (activity as? MainActivity)?.navigateToFragment(LoginFragment())
+            return
+        }
+        userId = user.id
+        editingId = arguments?.getLong(ARG_ID, 0L) ?: 0L
+
+        if (savedInstanceState != null) {
+            type = TransactionType.fromDb(savedInstanceState.getString(STATE_TYPE).orEmpty())
+            categoryId = savedInstanceState.getString(STATE_CATEGORY) ?: categoryId
+            date = LocalDate.ofEpochDay(savedInstanceState.getLong(STATE_DATE, today.toEpochDay()))
+        } else if (isEditing && !loadTransactionForEdit()) {
+            return
+        }
+
+        binding.navBack.setOnClickListener { goBack() }
+        requireActivity().onBackPressedDispatcher.addCallback(
+            viewLifecycleOwner,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() = goBack()
+            },
+        )
+
+        binding.tvEntryTitle.setText(if (isEditing) R.string.entry_title_edit else R.string.entry_title_add)
+        binding.btnDelete.visibility = if (isEditing) View.VISIBLE else View.GONE
+
+        binding.etAmount.addTextChangedListener(MoneyTextWatcher(binding.etAmount) {
+            binding.tvAmountError.visibility = View.GONE
+        })
+        binding.btnTypeExpense.setOnClickListener { selectType(TransactionType.EXPENSE) }
+        binding.btnTypeIncome.setOnClickListener { selectType(TransactionType.INCOME) }
+        binding.tvDate.setOnClickListener { pickDate() }
+        binding.btnSave.setOnClickListener { save() }
+        binding.btnDelete.setOnClickListener { confirmDelete() }
+
+        renderType()
+        renderCategories()
+        renderDate()
+    }
+
+    /** @return false nếu không tìm thấy giao dịch (đã chuyển màn hình đi). */
+    private fun loadTransactionForEdit(): Boolean {
+        val tx = repo.get(userId, editingId)
+        if (tx == null) {
+            Toast.makeText(requireContext(), R.string.entry_not_found, Toast.LENGTH_SHORT).show()
+            goBack()
+            return false
+        }
+        type = tx.type
+        categoryId = tx.categoryId
+        date = tx.date
+        binding.etAmount.setText(tx.amount.toString())
+        binding.etTitle.setText(tx.title)
+        binding.etNote.setText(tx.note)
+        return true
+    }
+
+    private fun selectType(newType: TransactionType) {
+        if (newType == type) return
+        type = newType
+        // Danh mục của loại cũ không dùng được cho loại mới.
+        categoryId = Categories.forType(type).first().id
+        renderType()
+        renderCategories()
+    }
+
+    private fun renderType() {
+        val expense = type == TransactionType.EXPENSE
+        styleToggle(binding.btnTypeExpense, expense)
+        styleToggle(binding.btnTypeIncome, !expense)
+    }
+
+    private fun styleToggle(tv: TextView, active: Boolean) {
+        if (active) {
+            tv.setBackgroundResource(R.drawable.bg_statistics_pill_active)
+            tv.setTextColor(Color.parseColor("#27243A"))
+            tv.setTypeface(null, Typeface.BOLD)
+        } else {
+            tv.background = null
+            tv.setTextColor(Color.parseColor("#7A768F"))
+            tv.setTypeface(null, Typeface.NORMAL)
+        }
+    }
+
+    private fun renderCategories() {
+        val group = binding.chipGroupCategory
+        group.removeAllViews()
+        val inflater = LayoutInflater.from(requireContext())
+        Categories.forType(type).forEach { cat ->
+            val chip = inflater.inflate(R.layout.item_category_chip, group, false) as com.google.android.material.chip.Chip
+            chip.id = View.generateViewId()
+            chip.text = cat.name
+            chip.chipIcon = ContextCompat.getDrawable(requireContext(), TransactionUi.iconRes(cat.id))
+            chip.chipIconTint = ColorStateList.valueOf(Color.parseColor(cat.colorHex))
+            chip.setOnCheckedChangeListener { _, checked -> if (checked) categoryId = cat.id }
+            group.addView(chip)
+            if (cat.id == categoryId) chip.isChecked = true
+        }
+        // categoryId không thuộc loại hiện tại (dữ liệu cũ/hỏng): chọn mục đầu cho khỏi lưu sai.
+        if (Categories.forType(type).none { it.id == categoryId }) {
+            (group.getChildAt(0) as? com.google.android.material.chip.Chip)?.isChecked = true
+        }
+    }
+
+    private fun pickDate() {
+        val dialog = DatePickerDialog(
+            requireContext(),
+            { _, y, m, d ->
+                date = LocalDate.of(y, m + 1, d)
+                renderDate()
+            },
+            date.year, date.monthValue - 1, date.dayOfMonth,
+        )
+        val zone = java.time.ZoneId.systemDefault()
+        dialog.datePicker.maxDate = today.plusDays(TransactionValidator.MAX_FUTURE_DAYS)
+            .atStartOfDay(zone).toInstant().toEpochMilli()
+        dialog.show()
+    }
+
+    private fun renderDate() {
+        binding.tvDate.text = getString(R.string.entry_date_format, DateLabels.relative(date, today), DateLabels.full(date))
+    }
+
+    private fun save() {
+        val result = TransactionValidator.validate(
+            binding.etAmount.text.toString(),
+            binding.etTitle.text.toString(),
+            binding.etNote.text.toString(),
+            date,
+            today,
+        )
+        if (!result.isValid) {
+            showErrors(result.errors)
+            return
+        }
+        val category = Categories.byIdOrOther(categoryId, type)
+        val tx = Transaction(
+            id = editingId,
+            userId = userId,
+            type = type,
+            amount = result.amount!!,
+            categoryId = category.id,
+            title = TransactionValidator.resolveTitle(result.title, category),
+            note = result.note,
+            date = date,
+        )
+        val ok = if (isEditing) repo.update(tx) else repo.add(tx) > 0L
+        if (!ok) {
+            Toast.makeText(requireContext(), R.string.entry_save_failed, Toast.LENGTH_LONG).show()
+            return
+        }
+        Toast.makeText(requireContext(), R.string.entry_saved, Toast.LENGTH_SHORT).show()
+        goBack()
+    }
+
+    private fun showErrors(errors: Set<TxFormError>) {
+        val amountMsg = when {
+            TxFormError.AMOUNT_EMPTY in errors -> R.string.entry_err_amount_empty
+            TxFormError.AMOUNT_INVALID in errors -> R.string.entry_err_amount_invalid
+            else -> null
+        }
+        if (amountMsg != null) {
+            binding.tvAmountError.setText(amountMsg)
+            binding.tvAmountError.visibility = View.VISIBLE
+            binding.etAmount.requestFocus()
+        }
+        val other = when {
+            TxFormError.DATE_TOO_FAR in errors -> R.string.entry_err_date
+            TxFormError.TITLE_TOO_LONG in errors -> R.string.entry_err_title
+            TxFormError.NOTE_TOO_LONG in errors -> R.string.entry_err_note
+            else -> null
+        }
+        if (other != null) Toast.makeText(requireContext(), other, Toast.LENGTH_LONG).show()
+    }
+
+    private fun confirmDelete() {
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.entry_delete_title)
+            .setMessage(R.string.entry_delete_message)
+            .setNegativeButton(R.string.entry_cancel, null)
+            .setPositiveButton(R.string.entry_delete_confirm) { _, _ ->
+                if (repo.delete(userId, editingId)) {
+                    Toast.makeText(requireContext(), R.string.entry_deleted, Toast.LENGTH_SHORT).show()
+                    goBack()
+                } else {
+                    Toast.makeText(requireContext(), R.string.entry_save_failed, Toast.LENGTH_LONG).show()
+                }
+            }
+            .show()
+    }
+
+    private fun goBack() {
+        val host = activity as? MainActivity ?: return
+        // Sửa giao dịch thì quay lại Lịch sử, thêm mới thì về màn hình đã mở form.
+        NavigationHelper.navigateTo(host, if (isEditing) NavigationHelper.Destination.HISTORY else returnTo)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_TYPE, type.dbValue)
+        outState.putString(STATE_CATEGORY, categoryId)
+        outState.putLong(STATE_DATE, date.toEpochDay())
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+
+    /** Hiển thị số tiền có dấu chấm ngăn cách khi đang gõ: 45000 -> 45.000. */
+    private class MoneyTextWatcher(private val edit: EditText, private val onChanged: () -> Unit) : TextWatcher {
+        private var busy = false
+        override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+        override fun afterTextChanged(s: Editable?) {
+            if (busy) return
+            busy = true
+            val digits = s.toString().filter { it in '0'..'9' }.take(12).trimStart('0')
+            val formatted = if (digits.isEmpty()) "" else MoneyFormat.group(digits.toLong())
+            if (formatted != s.toString()) {
+                edit.setText(formatted)
+                edit.setSelection(formatted.length)
+            }
+            busy = false
+            onChanged()
+        }
+    }
+
+    companion object {
+        private const val ARG_ID = "transaction_id"
+        private const val ARG_RETURN_TO = "return_to"
+        private const val STATE_TYPE = "state_type"
+        private const val STATE_CATEGORY = "state_category"
+        private const val STATE_DATE = "state_date"
+
+        /** Form thêm mới; [returnTo] là màn hình quay về sau khi lưu/hủy. */
+        fun newAdd(returnTo: NavigationHelper.Destination = NavigationHelper.Destination.HOME) =
+            ExpenseEntryFragment().apply { arguments = bundleOf(ARG_RETURN_TO to returnTo.name) }
+
+        fun newEdit(transactionId: Long) =
+            ExpenseEntryFragment().apply { arguments = bundleOf(ARG_ID to transactionId) }
+    }
+}

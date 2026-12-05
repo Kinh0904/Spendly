@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Màn hình ghi giao dịch -->
+    <string name="entry_title_add">Thêm giao dịch</string>
+    <string name="entry_title_edit">Sửa giao dịch</string>
+    <string name="entry_date_format">%1$s · %2$s</string>
+    <string name="entry_saved">Đã lưu giao dịch</string>
+    <string name="entry_deleted">Đã xóa giao dịch</string>
+    <string name="entry_save_failed">Không lưu được, vui lòng thử lại</string>
+    <string name="entry_not_found">Không tìm thấy giao dịch này</string>
+    <string name="entry_err_amount_empty">Vui lòng nhập số tiền</string>
+    <string name="entry_err_amount_invalid">Số tiền phải lớn hơn 0 và không quá 100 tỷ đồng</string>
+    <string name="entry_err_title">Tên khoản tối đa 60 ký tự</string>
+    <string name="entry_err_note">Ghi chú tối đa 200 ký tự</string>
+    <string name="entry_err_date">Ngày chọn quá xa (tối đa 1 năm tới)</string>
+    <string name="entry_delete_title">Xóa giao dịch?</string>
+    <string name="entry_delete_message">Giao dịch sẽ bị xóa khỏi lịch sử và thống kê, không khôi phục được.</string>
+    <string name="entry_delete_confirm">Xóa</string>
+    <string name="entry_cancel">Hủy</string>
+
+    <!-- Trang chủ -->
+    <string name="home_this_week">Tuần này</string>
+    <string name="home_no_comparison">Chưa có dữ liệu tháng trước để so sánh</string>
+
+    <!-- Lịch sử -->
+    <string name="history_search_hint">Tìm theo tên, danh mục, ghi chú</string>
+    <string name="history_empty_all">Chưa có giao dịch nào.\nChạm nút + để ghi khoản đầu tiên.</string>
+    <string name="history_empty_search">Không có giao dịch khớp với bộ lọc.</string>
+    <string name="history_summary">Chi %1$s · Thu %2$s</string>
+
+    <!-- Thống kê -->
+    <string name="stats_empty">Chưa có khoản chi nào trong kỳ này</string>
+    <string name="stats_budget_not_set">Bạn chưa đặt ngân sách tháng</string>
+    <string name="stats_budget_tap_to_set">Chạm vào thẻ này để đặt ngân sách</string>
+    <string name="stats_budget_dialog_title">Ngân sách tháng</string>
+    <string name="stats_budget_dialog_hint">Số tiền mỗi tháng (đ)</string>
+    <string name="stats_budget_save">Lưu</string>
+    <string name="stats_budget_clear">Xóa ngân sách</string>
+    <string name="stats_budget_invalid">Số tiền không hợp lệ</string>
+</resources>

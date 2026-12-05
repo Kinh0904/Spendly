@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?><!--
    Quy tắc sao lưu (Android 11 trở xuống).
-   Dữ liệu đăng nhập (mật khẩu đã băm, phiên đăng nhập) chỉ ở trên thiết bị này, không đưa vào sao lưu.
+   Dữ liệu đăng nhập (mật khẩu đã băm, phiên đăng nhập) và dữ liệu giao dịch/ngân sách gắn với tài khoản đó
+   chỉ ở trên thiết bị này, không đưa vào sao lưu.
 -->
 <full-backup-content>
     <exclude domain="sharedpref" path="spendly_auth_prefs.xml" />
+    <exclude domain="sharedpref" path="spendly_budget_prefs.xml" />
+    <exclude domain="database" path="spendly_transactions.db" />
 </full-backup-content>

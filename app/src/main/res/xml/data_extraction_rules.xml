@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?><!--
    Quy tắc sao lưu và chuyển máy (Android 12 trở lên).
-   Dữ liệu đăng nhập (mật khẩu đã băm, phiên đăng nhập) chỉ ở trên thiết bị này.
+   Dữ liệu đăng nhập (mật khẩu đã băm, phiên đăng nhập) và dữ liệu giao dịch/ngân sách chỉ ở trên thiết bị này.
 -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="spendly_auth_prefs.xml" />
+        <exclude domain="sharedpref" path="spendly_budget_prefs.xml" />
+        <exclude domain="database" path="spendly_transactions.db" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="spendly_auth_prefs.xml" />
+        <exclude domain="sharedpref" path="spendly_budget_prefs.xml" />
+        <exclude domain="database" path="spendly_transactions.db" />
     </device-transfer>
 </data-extraction-rules>

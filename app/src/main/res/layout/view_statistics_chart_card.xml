@@ -32,6 +32,16 @@
             android:layout_height="180dp"
             android:visibility="gone" />
 
+        <TextView
+            android:id="@+id/tvChartEmpty"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/stats_empty"
+            android:textColor="#7A768F"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
         <!-- Subtitle Label -->
         <TextView
             android:id="@+id/tvChartTotalLabel"

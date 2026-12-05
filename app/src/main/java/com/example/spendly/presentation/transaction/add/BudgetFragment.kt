@@ -52,15 +52,3 @@ class BudgetFragment : Fragment() {
     private fun dp(v:Int) = (v * resources.displayMetrics.density).toInt()
     override fun onDestroyView() { super.onDestroyView(); _binding = null }
 }
-
-class ExpenseEntryFragment : Fragment() {
-    private var _binding: com.example.spendly.databinding.FragmentExpenseEntryBinding? = null
-    private val binding get() = _binding!!
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View { _binding = com.example.spendly.databinding.FragmentExpenseEntryBinding.inflate(inflater, container, false); return binding.root }
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        binding.navBack.setOnClickListener { parentFragmentManager.popBackStack() }
-        binding.saveExpense.setOnClickListener { if (binding.expenseAmount.text.isNullOrBlank()) binding.expenseAmount.error = "Nhập số tiền" else { android.widget.Toast.makeText(requireContext(), "Đã lưu khoản chi (bản demo)", android.widget.Toast.LENGTH_SHORT).show(); parentFragmentManager.popBackStack() } }
-        NavigationHelper.setupBottomToolbar(binding.root, NavigationHelper.Destination.HOME)
-    }
-    override fun onDestroyView() { super.onDestroyView(); _binding = null }
-}
