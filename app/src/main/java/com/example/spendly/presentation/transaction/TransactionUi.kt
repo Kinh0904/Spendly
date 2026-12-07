@@ -1,16 +1,15 @@
 package com.example.spendly.presentation.transaction
 
+import android.content.Context
 import android.graphics.Color
 import androidx.annotation.DrawableRes
 import androidx.core.graphics.ColorUtils
 import com.example.spendly.R
 import com.example.spendly.domain.transaction.TransactionType
+import com.example.spendly.utils.ThemeColors
 
 /** Ánh xạ danh mục/loại giao dịch sang icon và màu hiển thị. */
 object TransactionUi {
-
-    const val EXPENSE_COLOR = "#FF6B6B"
-    const val INCOME_COLOR = "#00B894"
 
     @DrawableRes
     fun iconRes(categoryId: String): Int = when (categoryId) {
@@ -23,8 +22,9 @@ object TransactionUi {
         else -> R.drawable.ic_receipt
     }
 
-    fun amountColor(type: TransactionType): Int =
-        Color.parseColor(if (type == TransactionType.INCOME) INCOME_COLOR else EXPENSE_COLOR)
+    /** Thu: xanh lá, Chi: đỏ (theo giao diện sáng/tối hiện tại). */
+    fun amountColor(context: Context, type: TransactionType): Int =
+        if (type == TransactionType.INCOME) ThemeColors.success(context) else ThemeColors.danger(context)
 
     /** Nền nhạt của icon: cùng màu danh mục nhưng trong suốt. */
     fun softColor(colorHex: String): Int = ColorUtils.setAlphaComponent(Color.parseColor(colorHex), 40)

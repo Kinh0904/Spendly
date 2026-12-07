@@ -1,5 +1,6 @@
 package com.example.spendly.presentation.category
 
+import com.example.spendly.utils.ThemeColors
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -68,8 +69,8 @@ class CategoryFragment : Fragment() {
     private fun render() {
         val list = book.forType(selectedType)
         val expense = selectedType == TransactionType.EXPENSE
-        styleTab(binding.tabExpense, expense, "#ED6479")
-        styleTab(binding.tabIncome, !expense, "#00B894")
+        styleTab(binding.tabExpense, expense, ThemeColors.danger(requireContext()))
+        styleTab(binding.tabIncome, !expense, ThemeColors.success(requireContext()))
         binding.categoryCount.text = "${list.size} danh mục"
 
         val counts = txRepo.getAll(userId).groupingBy { it.categoryId }.eachCount()
@@ -79,15 +80,15 @@ class CategoryFragment : Fragment() {
         list.forEachIndexed { i, cat ->
             binding.categoryRows.addView(buildRow(cat, counts[cat.id] ?: 0, limits[cat.id]))
             if (i != list.lastIndex) binding.categoryRows.addView(View(requireContext()).apply {
-                setBackgroundColor(0xFFF3F1F8.toInt()); layoutParams = LinearLayout.LayoutParams(-1, dp(1))
+                setBackgroundColor(ThemeColors.border(requireContext())); layoutParams = LinearLayout.LayoutParams(-1, dp(1))
             })
         }
     }
 
-    private fun styleTab(tv: TextView, active: Boolean, activeColor: String) {
-        tv.setTextColor(if (active) Color.parseColor(activeColor) else Color.parseColor("#777584"))
+    private fun styleTab(tv: TextView, active: Boolean, activeColor: Int) {
+        tv.setTextColor(if (active) activeColor else ThemeColors.muted(requireContext()))
         tv.setTypeface(null, if (active) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
-        tv.setBackgroundColor(if (active) Color.WHITE else Color.TRANSPARENT)
+        tv.setBackgroundColor(if (active) ThemeColors.surface(requireContext()) else Color.TRANSPARENT)
     }
 
     private fun buildRow(cat: TxCategory, count: Int, limit: Long?): View {
@@ -112,11 +113,11 @@ class CategoryFragment : Fragment() {
             layoutParams = LinearLayout.LayoutParams(dp(42), dp(42)).apply { marginEnd = dp(14) }
         }
         val label = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
-        label.addView(TextView(ctx).apply { text = cat.name; textSize = 14f; setTextColor(0xFF242334.toInt()) })
+        label.addView(TextView(ctx).apply { text = cat.name; textSize = 14f; setTextColor(ThemeColors.text(ctx)) })
         val sub = "$count giao dịch" + if (limit != null) " · Hạn mức ${MoneyFormat.vnd(limit)}/tháng" else ""
-        label.addView(TextView(ctx).apply { text = sub; textSize = 11f; setTextColor(0xFF858392.toInt()) })
+        label.addView(TextView(ctx).apply { text = sub; textSize = 11f; setTextColor(ThemeColors.muted(ctx)) })
         row.addView(icon); row.addView(label)
-        row.addView(TextView(ctx).apply { text = "›"; textSize = 22f; setTextColor(0xFF777584.toInt()) })
+        row.addView(TextView(ctx).apply { text = "›"; textSize = 22f; setTextColor(ThemeColors.muted(ctx)) })
         return row
     }
 
@@ -138,7 +139,7 @@ class CategoryFragment : Fragment() {
                     background = GradientDrawable().apply {
                         shape = GradientDrawable.OVAL
                         setColor(Color.parseColor(hex))
-                        if (hex == color) setStroke(dp(3), Color.parseColor("#27243A"))
+                        if (hex == color) setStroke(dp(3), ThemeColors.text(ctx))
                     }
                     layoutParams = LinearLayout.LayoutParams(dp(30), dp(30)).apply { marginEnd = dp(8) }
                     setOnClickListener { color = hex; drawSwatches() }

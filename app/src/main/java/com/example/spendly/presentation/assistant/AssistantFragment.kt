@@ -1,5 +1,6 @@
 package com.example.spendly.presentation.assistant
 
+import com.example.spendly.utils.ThemeColors
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -122,9 +123,15 @@ class AssistantFragment : Fragment() {
         val tv = TextView(requireContext()).apply {
             this.text = text
             textSize = 14f
-            setTextColor(if (mine) 0xFFFFFFFF.toInt() else 0xFF272536.toInt())
+            val c = requireContext()
+            setTextColor(if (mine) ThemeColors.onPrimary(c) else ThemeColors.text(c))
             setPadding(dp(14), dp(11), dp(14), dp(11))
-            setBackgroundColor(if (mine) 0xFF8058F5.toInt() else 0xFFFFFFFF.toInt())
+            // Bong bóng bo tròn; góc phía người nói vuông lại như tin nhắn chat.
+            val r = dp(18).toFloat(); val small = dp(4).toFloat()
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(if (mine) ThemeColors.primary(c) else ThemeColors.surface(c))
+                cornerRadii = if (mine) floatArrayOf(r, r, r, r, small, small, r, r) else floatArrayOf(r, r, r, r, r, r, small, small)
+            }
         }
         val lp = LinearLayout.LayoutParams(-2, -2).apply {
             topMargin = dp(7)

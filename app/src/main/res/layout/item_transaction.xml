@@ -13,11 +13,11 @@
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:background="@drawable/bg_circle_avatar"
-        android:backgroundTint="#EFEBFD"
+        android:backgroundTint="?attr/colorPrimaryContainer"
         android:contentDescription="Transaction Icon"
         android:padding="9dp"
         android:src="@drawable/ic_receipt"
-        app:tint="#7C4DFF" />
+        app:tint="?attr/colorPrimary" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -31,7 +31,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Ăn trưa"
-            android:textColor="#1E1B2E"
+            android:textColor="@color/spendly_text"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -41,7 +41,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:text="Ăn uống • 12/03/2024"
-            android:textColor="#7A7889"
+            android:textColor="@color/spendly_muted"
             android:textSize="12sp" />
     </LinearLayout>
 
@@ -50,7 +50,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="-80.000 đ"
-        android:textColor="#FF6B6B"
+        android:textColor="@color/spendly_danger"
         android:textSize="14sp"
         android:textStyle="bold" />
 
