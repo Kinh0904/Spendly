@@ -1,6 +1,8 @@
 package com.example.spendly.utils
 
+import android.graphics.Typeface
 import android.view.View
+import android.widget.TextView
 import com.example.spendly.MainActivity
 import com.example.spendly.R
 import com.example.spendly.presentation.history.HistoryFragment
@@ -23,6 +25,12 @@ object NavigationHelper {
         val navStatistics = rootView.findViewById<View>(R.id.nav_statistics)
         val navSettings = rootView.findViewById<View>(R.id.nav_settings)
 
+        // Tab đang chọn đổi màu theo màu nhấn (icon + chữ + viên thuốc nền), các tab khác xám.
+        markSelected(navHome, currentDestination == Destination.HOME)
+        markSelected(navHistory, currentDestination == Destination.HISTORY)
+        markSelected(navStatistics, currentDestination == Destination.STATISTICS)
+        markSelected(navSettings, currentDestination == Destination.SETTINGS)
+
         navHome?.setOnClickListener {
             if (currentDestination != Destination.HOME) {
                 (rootView.context as? MainActivity)?.navigateToFragment(HomeFragment())
@@ -37,11 +45,11 @@ object NavigationHelper {
 
         navAdd?.setOnClickListener {
             androidx.appcompat.app.AlertDialog.Builder(rootView.context)
-                .setTitle("Thêm khoản chi")
+                .setTitle("Thêm giao dịch")
                 .setItems(arrayOf("Nhập thủ công", "Ghi bằng giọng nói", "Quét hóa đơn")) { _, which ->
                     val host = rootView.context as? MainActivity ?: return@setItems
                     when (which) {
-                        0 -> host.navigateToFragment(ExpenseEntryFragment())
+                        0 -> host.navigateToFragment(ExpenseEntryFragment.newAdd(currentDestination))
                         1 -> host.navigateToFragment(VoiceExpenseFragment())
                         else -> host.navigateToFragment(ReceiptFragment())
                     }
@@ -59,6 +67,28 @@ object NavigationHelper {
                 (rootView.context as? MainActivity)?.navigateToFragment(SettingsFragment())
             }
         }
+    }
+
+    private fun markSelected(item: View?, selected: Boolean) {
+        item ?: return
+        item.findViewById<View>(R.id.nav_pill)?.isSelected = selected
+        item.findViewById<View>(R.id.nav_icon)?.isSelected = selected
+        item.findViewById<TextView>(R.id.nav_label)?.apply {
+            isSelected = selected
+            setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
+        }
+    }
+
+    /** Chuyển tới một màn hình chính (dùng khi cần quay về từ form, không có back stack). */
+    fun navigateTo(host: MainActivity, destination: Destination) {
+        host.navigateToFragment(
+            when (destination) {
+                Destination.HOME -> HomeFragment()
+                Destination.HISTORY -> HistoryFragment()
+                Destination.STATISTICS -> StatisticsFragment()
+                Destination.SETTINGS -> SettingsFragment()
+            },
+        )
     }
 
     enum class Destination {

@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F8F7FC"
+    android:background="@color/spendly_bg"
     tools:context=".presentation.history.HistoryFragment">
 
     <ScrollView
@@ -31,15 +31,37 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Lịch sử giao dịch"
-                android:textColor="#1E1B2E"
+                android:textColor="@color/spendly_text"
                 android:textSize="22sp"
                 android:textStyle="bold" />
+
+            <!-- Tìm kiếm -->
+            <EditText
+                android:id="@+id/etSearch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_entry_field"
+                android:drawablePadding="10dp"
+                android:drawableStart="@drawable/ic_search"
+                android:drawableTint="@color/spendly_muted"
+                android:hint="@string/history_search_hint"
+                android:importantForAutofill="no"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:maxLength="60"
+                android:minHeight="48dp"
+                android:paddingHorizontal="14dp"
+                android:singleLine="true"
+                android:textColor="@color/spendly_text"
+                android:textColorHint="@color/spendly_muted"
+                android:textSize="14sp" />
 
             <!-- Filter Chips -->
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="40dp"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="12dp"
                 android:background="@drawable/bg_statistics_selector"
                 android:orientation="horizontal"
                 android:padding="4dp">
@@ -53,7 +75,7 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:text="Tất cả"
-                    android:textColor="#27243A"
+                    android:textColor="@color/spendly_text"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -64,8 +86,8 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
-                    android:text="Chi tiêu"
-                    android:textColor="#7A768F"
+                    android:text="Khoản chi"
+                    android:textColor="@color/spendly_muted"
                     android:textSize="13sp" />
 
                 <TextView
@@ -75,10 +97,18 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
-                    android:text="Thu nhập"
-                    android:textColor="#7A768F"
+                    android:text="Khoản thu"
+                    android:textColor="@color/spendly_muted"
                     android:textSize="13sp" />
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvHistorySummary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textColor="@color/spendly_muted"
+                android:textSize="12sp" />
 
             <!-- Card Container for Transaction List -->
             <com.google.android.material.card.MaterialCardView
@@ -86,10 +116,20 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                app:cardBackgroundColor="#FFFFFF"
+                app:cardBackgroundColor="@color/spendly_surface"
                 app:cardCornerRadius="20dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp">
+
+                <TextView
+                    android:id="@+id/tvHistoryEmpty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:padding="32dp"
+                    android:textColor="@color/spendly_muted"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rvTransactionHistory"

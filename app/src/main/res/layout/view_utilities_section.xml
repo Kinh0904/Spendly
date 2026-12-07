@@ -18,14 +18,14 @@
             android:layout_height="20dp"
             android:contentDescription="Tiện ích"
             android:src="@drawable/ic_settings"
-            app:tint="#7C4DFF" />
+            app:tint="?attr/colorPrimary" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
             android:text="Tiện ích"
-            android:textColor="#1E1B2E"
+            android:textColor="@color/spendly_text"
             android:textSize="15sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -48,7 +48,7 @@
             android:layout_weight="1.3"
             android:clickable="true"
             android:focusable="true"
-            app:cardBackgroundColor="#EFEBFD"
+            app:cardBackgroundColor="?attr/colorPrimaryContainer"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
             app:strokeWidth="0dp">
@@ -64,7 +64,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Ngân sách tháng"
-                    android:textColor="#1E1B2E"
+                    android:textColor="@color/spendly_text"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
@@ -74,8 +74,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:progress="65"
-                    app:indicatorColor="#7C4DFF"
-                    app:trackColor="#D1C7FB"
+                    app:indicatorColor="?attr/colorPrimary"
+                    app:trackColor="?attr/colorPrimaryContainer"
                     app:trackCornerRadius="3dp"
                     app:trackThickness="6dp" />
 
@@ -84,12 +84,12 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:text="Còn 1.150.000 đ"
-                    android:textColor="#7A7889"
+                    android:textColor="@color/spendly_muted"
                     android:textSize="10sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Card 2: Quét thông báo -->
+        <!-- Card 2: Quét hóa đơn -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardScanNotification"
             style="@style/Widget.Material3.CardView.Elevated"
@@ -99,10 +99,10 @@
             android:layout_weight="1"
             android:clickable="true"
             android:focusable="true"
-            app:cardBackgroundColor="#FFFFFF"
+            app:cardBackgroundColor="@color/spendly_surface"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
-            app:strokeColor="#E2EFE5"
+            app:strokeColor="@color/spendly_border"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -115,18 +115,18 @@
                 <ImageView
                     android:layout_width="28dp"
                     android:layout_height="28dp"
-                    android:contentDescription="Quét thông báo"
+                    android:contentDescription="Quét hóa đơn"
                     android:padding="4dp"
                     android:src="@drawable/ic_bell"
-                    app:tint="#7C4DFF" />
+                    app:tint="?attr/colorPrimary" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:gravity="center"
-                    android:text="Quét thông\nbáo"
-                    android:textColor="#1E1B2E"
+                    android:text="Quét hóa\nđơn"
+                    android:textColor="@color/spendly_text"
                     android:textSize="10sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -142,10 +142,10 @@
             android:layout_weight="1"
             android:clickable="true"
             android:focusable="true"
-            app:cardBackgroundColor="#FFFFFF"
+            app:cardBackgroundColor="@color/spendly_surface"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
-            app:strokeColor="#E2EFE5"
+            app:strokeColor="@color/spendly_border"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -161,7 +161,7 @@
                     android:contentDescription="Báo cáo chi tiêu"
                     android:padding="4dp"
                     android:src="@drawable/ic_chart"
-                    app:tint="#7C4DFF" />
+                    app:tint="?attr/colorPrimary" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -169,7 +169,7 @@
                     android:layout_marginTop="4dp"
                     android:gravity="center"
                     android:text="Báo cáo\nchi tiêu"
-                    android:textColor="#1E1B2E"
+                    android:textColor="@color/spendly_text"
                     android:textSize="10sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -185,10 +185,10 @@
             android:layout_weight="1"
             android:clickable="true"
             android:focusable="true"
-            app:cardBackgroundColor="#FFFFFF"
+            app:cardBackgroundColor="@color/spendly_surface"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
-            app:strokeColor="#E2EFE5"
+            app:strokeColor="@color/spendly_border"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -204,7 +204,7 @@
                     android:contentDescription="Cài đặt"
                     android:padding="4dp"
                     android:src="@drawable/ic_settings"
-                    app:tint="#7C4DFF" />
+                    app:tint="?attr/colorPrimary" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -212,7 +212,7 @@
                     android:layout_marginTop="4dp"
                     android:gravity="center"
                     android:text="Cài đặt"
-                    android:textColor="#1E1B2E"
+                    android:textColor="@color/spendly_text"
                     android:textSize="10sp"
                     android:textStyle="bold" />
             </LinearLayout>

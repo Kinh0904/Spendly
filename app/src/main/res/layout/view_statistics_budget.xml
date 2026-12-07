@@ -4,7 +4,7 @@
     style="@style/Widget.Material3.CardView.Elevated"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    app:cardBackgroundColor="#FFFFFF"
+    app:cardBackgroundColor="@color/spendly_surface"
     app:cardCornerRadius="20dp"
     app:cardElevation="0dp"
     app:strokeWidth="0dp">
@@ -20,7 +20,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Ngân sách tuần"
-            android:textColor="#27243A"
+            android:textColor="@color/spendly_text"
             android:textSize="15sp"
             android:textStyle="bold" />
 
@@ -30,7 +30,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="Đã dùng 960.000 / 1.250.000 đ"
-            android:textColor="#27243A"
+            android:textColor="@color/spendly_text"
             android:textSize="13sp" />
 
         <com.google.android.material.progressindicator.LinearProgressIndicator
@@ -39,8 +39,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:progress="76"
-            app:indicatorColor="#7C4DFF"
-            app:trackColor="#EAE5F8"
+            app:indicatorColor="?attr/colorPrimary"
+            app:trackColor="@color/spendly_border"
             app:trackCornerRadius="4dp"
             app:trackThickness="8dp" />
 
@@ -50,8 +50,16 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="Còn lại 290.000 đ"
-            android:textColor="#7A768F"
+            android:textColor="@color/spendly_muted"
             android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/tvBudgetHint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@color/spendly_muted"
+            android:textSize="11sp" />
 
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

@@ -23,7 +23,7 @@
         android:layout_marginStart="10dp"
         android:layout_weight="1"
         android:text="Ăn uống"
-        android:textColor="#27243A"
+        android:textColor="@color/spendly_text"
         android:textSize="13sp"
         android:textStyle="bold" />
 
@@ -34,7 +34,7 @@
         android:layout_height="wrap_content"
         android:layout_marginEnd="16dp"
         android:text="38%"
-        android:textColor="#7A768F"
+        android:textColor="@color/spendly_muted"
         android:textSize="12sp" />
 
     <!-- Amount -->
@@ -43,7 +43,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="360.000 đ"
-        android:textColor="#27243A"
+        android:textColor="@color/spendly_text"
         android:textSize="13sp"
         android:textStyle="bold" />
 

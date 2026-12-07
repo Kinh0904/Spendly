@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F8F7FC"
+    android:background="@color/spendly_bg"
     android:clipChildren="false"
     android:clipToPadding="false"
     tools:context=".presentation.home.HomeFragment">
@@ -32,6 +32,51 @@
             <include
                 android:id="@+id/view_home_header"
                 layout="@layout/view_home_header" />
+
+            <!-- Cảnh báo hạn mức / nhắc đánh giá khoản chi (ẩn khi không có) -->
+            <!-- Tài khoản chưa có giao dịch: gợi ý nạp dữ liệu mẫu (ẩn khi đã có dữ liệu) -->
+            <TextView
+                android:id="@+id/tvHomeSampleBanner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_banner_info"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="14dp"
+                android:text="Tài khoản chưa có giao dịch nào.\nChạm đây để nạp dữ liệu mẫu 3 tháng và xem thử app (xóa được trong Cài đặt)."
+                android:textColor="?attr/colorOnPrimaryContainer"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tvHomeLimitAlert"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_banner_warn"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="12dp"
+                android:textColor="@color/spendly_danger"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tvHomeReviewPrompt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_banner_info"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="12dp"
+                android:textColor="?attr/colorOnPrimaryContainer"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
 
             <!-- 2. Monthly Spending Card -->
             <include
