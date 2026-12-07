@@ -27,7 +27,7 @@
             android:layout_marginTop="@dimen/spendly_space_16"
             android:text="@string/spendly_brand"
             android:textAppearance="@style/TextAppearance.Spendly.Title"
-            android:textColor="?attr/colorPrimary" />
+            android:textColor="@color/spendly_primary" />
 
         <TextView
             android:layout_width="match_parent"
@@ -130,7 +130,7 @@
             android:minHeight="@dimen/spendly_touch_target_min"
             android:text="@string/spendly_create_new_account"
             android:textAppearance="@style/TextAppearance.Spendly.Label"
-            android:textColor="?attr/colorPrimary" />
+            android:textColor="@color/spendly_primary" />
 
         <View
             android:layout_width="match_parent"
@@ -150,7 +150,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/spendly_data_rights_title"
                 android:textAppearance="@style/TextAppearance.Spendly.Label"
-                android:textColor="?attr/colorPrimary" />
+                android:textColor="@color/spendly_primary" />
 
             <TextView
                 android:layout_width="match_parent"

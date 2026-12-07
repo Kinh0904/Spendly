@@ -5,7 +5,7 @@
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:checkable="true"
-    android:textColor="@color/spendly_text"
+    android:textColor="#1E1B2E"
     android:textSize="13sp"
     app:checkedIconVisible="false"
     app:chipBackgroundColor="@color/entry_chip_bg"

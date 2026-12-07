@@ -1,6 +1,5 @@
 package com.example.spendly.presentation.home
 
-import com.example.spendly.utils.ThemeColors
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
@@ -27,8 +26,9 @@ import com.example.spendly.domain.transaction.TransactionType
 import com.example.spendly.presentation.transaction.TransactionUi
 import java.time.LocalDate
 import com.example.spendly.utils.NavigationHelper
-import com.example.spendly.utils.SampleDataLoader
 import com.example.spendly.MainActivity
+import com.example.spendly.presentation.assistant.AssistantFragment
+import com.example.spendly.presentation.category.CategoryFragment
 import com.example.spendly.presentation.review.ExpenseReviewFragment
 import com.example.spendly.presentation.transaction.add.BudgetFragment
 import com.example.spendly.presentation.receipt.ReceiptFragment
@@ -65,25 +65,8 @@ class HomeFragment : Fragment() {
         }
         binding.viewUtilitiesSection.cardBudget.setOnClickListener { (activity as? MainActivity)?.navigateToFragment(BudgetFragment()) }
         binding.viewUtilitiesSection.cardScanNotification.setOnClickListener { (activity as? MainActivity)?.navigateToFragment(ReceiptFragment()) }
-        binding.viewUtilitiesSection.cardExpenseReport.setOnClickListener { (activity as? MainActivity)?.let { NavigationHelper.navigateTo(it, NavigationHelper.Destination.STATISTICS) } }
-        binding.viewUtilitiesSection.cardSettingsUtility.setOnClickListener { (activity as? MainActivity)?.let { NavigationHelper.navigateTo(it, NavigationHelper.Destination.SETTINGS) } }
-
-        // Tìm kiếm → Lịch sử (có ô tìm); ảnh hồ sơ → Cài đặt.
-        binding.viewHomeHeader.btnHeaderSearch.setOnClickListener { (activity as? MainActivity)?.let { NavigationHelper.navigateTo(it, NavigationHelper.Destination.HISTORY) } }
-        binding.viewHomeHeader.btnHeaderProfile.setOnClickListener { (activity as? MainActivity)?.let { NavigationHelper.navigateTo(it, NavigationHelper.Destination.SETTINGS) } }
-
-        // Lối tắt danh mục: mở form thêm chi tiêu với danh mục đã chọn sẵn.
-        val shortcuts = mapOf(
-            binding.viewQuickaddSection.catFood to "food",
-            binding.viewQuickaddSection.catShopping to "shopping",
-            binding.viewQuickaddSection.catTransport to "transport",
-            binding.viewQuickaddSection.catOther to "other",
-        )
-        for ((tile, id) in shortcuts) tile.setOnClickListener {
-            (activity as? MainActivity)?.navigateToFragment(
-                com.example.spendly.presentation.transaction.add.ExpenseEntryFragment.newAddInCategory(id),
-            )
-        }
+        binding.viewUtilitiesSection.cardExpenseReport.setOnClickListener { (activity as? MainActivity)?.navigateToFragment(AssistantFragment()) }
+        binding.viewUtilitiesSection.cardSettingsUtility.setOnClickListener { (activity as? MainActivity)?.navigateToFragment(CategoryFragment()) }
     }
 
     /** Điền số liệu thật của người dùng đang đăng nhập vào các thẻ trên Trang chủ. */
@@ -111,21 +94,6 @@ class HomeFragment : Fragment() {
         bindRecent(all, today)
         bindCategories(month.categories, month.total)
         bindAlerts(user.id, all, today)
-        bindSampleBanner(user.id, all)
-    }
-
-    /** Tài khoản trống thì hiện banner nạp dữ liệu mẫu; nạp xong vẽ lại Trang chủ. */
-    private fun bindSampleBanner(userId: String, all: List<Transaction>) {
-        val banner = binding.tvHomeSampleBanner
-        if (all.isNotEmpty()) {
-            banner.visibility = View.GONE
-            return
-        }
-        banner.visibility = View.VISIBLE
-        banner.setOnClickListener {
-            SampleDataLoader.load(requireContext(), userId)
-            bindSpendingData()
-        }
     }
 
     private fun bindHeaderDate(today: LocalDate) {
@@ -190,19 +158,19 @@ class HomeFragment : Fragment() {
         when {
             percent == null -> {
                 view.text = getString(R.string.home_no_comparison)
-                view.setTextColor(ThemeColors.muted(requireContext()))
+                view.setTextColor(Color.parseColor("#7A7889"))
             }
             percent > 0 -> {
                 view.text = "↑ $percent%$suffix"
-                view.setTextColor(ThemeColors.danger(requireContext())) // chi nhiều hơn: màu cảnh báo
+                view.setTextColor(Color.parseColor(TransactionUi.EXPENSE_COLOR)) // chi nhiều hơn: màu cảnh báo
             }
             percent < 0 -> {
                 view.text = "↓ ${-percent}%$suffix"
-                view.setTextColor(ThemeColors.success(requireContext())) // chi ít hơn: màu tốt
+                view.setTextColor(Color.parseColor(TransactionUi.INCOME_COLOR)) // chi ít hơn: màu tốt
             }
             else -> {
                 view.text = "→ 0%$suffix"
-                view.setTextColor(ThemeColors.muted(requireContext()))
+                view.setTextColor(Color.parseColor("#7A7889"))
             }
         }
     }
@@ -218,7 +186,7 @@ class HomeFragment : Fragment() {
             val label = col.getChildAt(1) as? android.widget.TextView
             val heightDp = 4 + 36f * total / max
             bar.layoutParams = bar.layoutParams.also { it.height = (heightDp * density).toInt() }
-            bar.backgroundTintList = ColorStateList.valueOf(if (i == totals.lastIndex) ThemeColors.primary(requireContext()) else ThemeColors.container(requireContext()))
+            bar.backgroundTintList = ColorStateList.valueOf(Color.parseColor(if (i == totals.lastIndex) "#7C4DFF" else "#D1C7FB"))
             label?.text = "T${ym.monthValue}"
         }
     }
@@ -237,7 +205,7 @@ class HomeFragment : Fragment() {
             row.tvHomeRowTitle.text = tx.title
             row.tvHomeRowSub.text = DateLabels.relative(tx.date, today)
             row.tvHomeRowTrailing.text = MoneyFormat.signed(tx.amount, tx.type)
-            row.tvHomeRowTrailing.setTextColor(TransactionUi.amountColor(requireContext(), tx.type))
+            row.tvHomeRowTrailing.setTextColor(TransactionUi.amountColor(tx.type))
             card.layoutRecentItems.addView(row.root)
         }
     }
@@ -256,7 +224,7 @@ class HomeFragment : Fragment() {
             row.tvHomeRowTitle.text = cat.name
             row.tvHomeRowSub.text = MoneyFormat.vnd(share.amount)
             row.tvHomeRowTrailing.text = "${share.percent}%"
-            row.tvHomeRowTrailing.setTextColor(ThemeColors.muted(requireContext()))
+            row.tvHomeRowTrailing.setTextColor(Color.parseColor("#7A7889"))
             card.layoutCategoryItems.addView(row.root)
         }
     }

@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/spendly_bg">
+    android:background="#F6F4FC">
 
     <LinearLayout
         android:layout_width="0dp"
@@ -26,14 +26,14 @@
                 android:layout_height="42dp"
                 android:gravity="center"
                 android:text="‹"
-                android:textColor="@color/spendly_text"
+                android:textColor="#1E1B2E"
                 android:textSize="30sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Ghi bằng giọng nói"
-                android:textColor="@color/spendly_text"
+                android:textColor="#1E1B2E"
                 android:textSize="20sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -60,7 +60,7 @@
                     <TextView
                         android:layout_width="130dp"
                         android:layout_height="130dp"
-                        android:background="?attr/colorPrimaryContainer"
+                        android:background="#E9E2FF"
                         android:gravity="center"
                         android:text="🎙"
                         android:textSize="56sp" />
@@ -72,7 +72,7 @@
                         android:layout_marginTop="22dp"
                         android:gravity="center"
                         android:text="Chạm để nói"
-                        android:textColor="@color/spendly_text"
+                        android:textColor="#1E1B2E"
                         android:textSize="18sp"
                         android:textStyle="bold" />
 
@@ -81,7 +81,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:text="Ví dụ: cà phê 30k, hôm qua ăn phở 45 nghìn"
-                        android:textColor="@color/spendly_muted"
+                        android:textColor="#858392"
                         android:textSize="13sp" />
 
                     <com.google.android.material.button.MaterialButton
@@ -90,8 +90,8 @@
                         android:layout_height="54dp"
                         android:layout_marginTop="22dp"
                         android:text="Bắt đầu ghi"
-                        android:textColor="?attr/colorOnPrimary"
-                        app:backgroundTint="?attr/colorPrimary"
+                        android:textColor="#FFFFFF"
+                        app:backgroundTint="#8058F5"
                         app:cornerRadius="16dp" />
 
                     <TextView
@@ -101,14 +101,14 @@
                         android:layout_marginTop="12dp"
                         android:padding="6dp"
                         android:text="Xem hướng dẫn và ví dụ"
-                        android:textColor="?attr/colorPrimary" />
+                        android:textColor="#8058F5" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="20dp"
                         android:text="Hoặc gõ câu như khi nói (dùng khi máy không có nhận giọng nói):"
-                        android:textColor="@color/spendly_muted"
+                        android:textColor="#858392"
                         android:textSize="12sp" />
 
                     <LinearLayout
@@ -123,7 +123,7 @@
                             android:layout_width="0dp"
                             android:layout_height="48dp"
                             android:layout_weight="1"
-                            android:background="@color/spendly_surface"
+                            android:background="#FFFFFF"
                             android:hint="vd: trưa nay ăn bún bò 45k"
                             android:imeOptions="actionDone"
                             android:inputType="text"
@@ -136,8 +136,8 @@
                             android:layout_height="48dp"
                             android:layout_marginStart="8dp"
                             android:text="Phân tích"
-                            android:textColor="?attr/colorOnPrimary"
-                            app:backgroundTint="?attr/colorPrimary" />
+                            android:textColor="#FFFFFF"
+                            app:backgroundTint="#8058F5" />
                     </LinearLayout>
                 </LinearLayout>
             </ScrollView>
@@ -156,7 +156,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Mình chưa nghe rõ"
-                    android:textColor="@color/spendly_text"
+                    android:textColor="#1E1B2E"
                     android:textSize="22sp"
                     android:textStyle="bold" />
 
@@ -167,7 +167,7 @@
                     android:layout_marginTop="8dp"
                     android:gravity="center"
                     android:text="Thử nói ngắn hơn, ví dụ ‘cà phê 30k’"
-                    android:textColor="@color/spendly_muted" />
+                    android:textColor="#858392" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/try_again"
@@ -175,8 +175,8 @@
                     android:layout_height="52dp"
                     android:layout_marginTop="20dp"
                     android:text="Thử lại"
-                    android:textColor="?attr/colorOnPrimary"
-                    app:backgroundTint="?attr/colorPrimary" />
+                    android:textColor="#FFFFFF"
+                    app:backgroundTint="#8058F5" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/manual_entry"
@@ -202,16 +202,16 @@
                         android:id="@+id/transcript"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@color/spendly_surface"
+                        android:background="#FFFFFF"
                         android:padding="14dp"
-                        android:textColor="@color/spendly_text" />
+                        android:textColor="#1E1B2E" />
 
                     <TextView
                         android:id="@+id/review_warning"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:textColor="@color/spendly_danger"
+                        android:textColor="#B3261E"
                         android:textSize="12sp"
                         android:visibility="gone" />
 
@@ -219,7 +219,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        app:cardBackgroundColor="@color/spendly_surface"
+                        app:cardBackgroundColor="#FFFFFF"
                         app:cardCornerRadius="20dp"
                         app:cardElevation="0dp">
 
@@ -252,7 +252,7 @@
                                 android:clickable="true"
                                 android:focusable="true"
                                 android:gravity="center_vertical"
-                                android:textColor="@color/spendly_text" />
+                                android:textColor="#1E1B2E" />
 
                             <TextView
                                 android:id="@+id/review_date"
@@ -261,7 +261,7 @@
                                 android:clickable="true"
                                 android:focusable="true"
                                 android:gravity="center_vertical"
-                                android:textColor="@color/spendly_text" />
+                                android:textColor="#1E1B2E" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
@@ -286,8 +286,8 @@
                             android:layout_marginStart="6dp"
                             android:layout_weight="1"
                             android:text="Lưu"
-                            android:textColor="?attr/colorOnPrimary"
-                            app:backgroundTint="?attr/colorPrimary" />
+                            android:textColor="#FFFFFF"
+                            app:backgroundTint="#8058F5" />
                     </LinearLayout>
                 </LinearLayout>
             </ScrollView>

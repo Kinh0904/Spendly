@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/spendly_bg"
+    android:background="#F8F7FC"
     tools:context=".presentation.history.HistoryFragment">
 
     <ScrollView
@@ -31,7 +31,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Lịch sử giao dịch"
-                android:textColor="@color/spendly_text"
+                android:textColor="#1E1B2E"
                 android:textSize="22sp"
                 android:textStyle="bold" />
 
@@ -44,7 +44,7 @@
                 android:background="@drawable/bg_entry_field"
                 android:drawablePadding="10dp"
                 android:drawableStart="@drawable/ic_search"
-                android:drawableTint="@color/spendly_muted"
+                android:drawableTint="#7A768F"
                 android:hint="@string/history_search_hint"
                 android:importantForAutofill="no"
                 android:imeOptions="actionSearch"
@@ -53,8 +53,8 @@
                 android:minHeight="48dp"
                 android:paddingHorizontal="14dp"
                 android:singleLine="true"
-                android:textColor="@color/spendly_text"
-                android:textColorHint="@color/spendly_muted"
+                android:textColor="#1E1B2E"
+                android:textColorHint="#A9A4BD"
                 android:textSize="14sp" />
 
             <!-- Filter Chips -->
@@ -75,7 +75,7 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:text="Tất cả"
-                    android:textColor="@color/spendly_text"
+                    android:textColor="#27243A"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -87,7 +87,7 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:text="Khoản chi"
-                    android:textColor="@color/spendly_muted"
+                    android:textColor="#7A768F"
                     android:textSize="13sp" />
 
                 <TextView
@@ -98,7 +98,7 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:text="Khoản thu"
-                    android:textColor="@color/spendly_muted"
+                    android:textColor="#7A768F"
                     android:textSize="13sp" />
             </LinearLayout>
 
@@ -107,7 +107,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:textColor="@color/spendly_muted"
+                android:textColor="#7A768F"
                 android:textSize="12sp" />
 
             <!-- Card Container for Transaction List -->
@@ -116,7 +116,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                app:cardBackgroundColor="@color/spendly_surface"
+                app:cardBackgroundColor="#FFFFFF"
                 app:cardCornerRadius="20dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp">
@@ -127,7 +127,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:padding="32dp"
-                    android:textColor="@color/spendly_muted"
+                    android:textColor="#7A768F"
                     android:textSize="14sp"
                     android:visibility="gone" />
 

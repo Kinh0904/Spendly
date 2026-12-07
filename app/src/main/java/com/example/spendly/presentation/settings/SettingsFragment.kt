@@ -1,6 +1,6 @@
 package com.example.spendly.presentation.settings
 
-import com.example.spendly.utils.ThemeColors
+import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -20,7 +20,6 @@ import com.example.spendly.presentation.review.RegretJournalFragment
 import java.time.LocalDate
 import com.example.spendly.databinding.FragmentSettingsBinding
 import com.example.spendly.presentation.auth.login.LoginFragment
-import com.example.spendly.utils.SampleDataLoader
 import com.example.spendly.utils.ThemeManager
 
 class SettingsFragment : Fragment() {
@@ -86,28 +85,36 @@ class SettingsFragment : Fragment() {
         }
 
         activeView.setBackgroundResource(R.drawable.bg_statistics_pill_active)
-        activeView.setTextColor(ThemeColors.text(requireContext()))
+        activeView.setTextColor(Color.parseColor("#27243A"))
         activeView.setTypeface(null, android.graphics.Typeface.BOLD)
     }
 
     private fun resetPill(tv: TextView) {
         tv.background = null
-        tv.setTextColor(ThemeColors.muted(requireContext()))
+        tv.setTextColor(Color.parseColor("#7A768F"))
         tv.setTypeface(null, android.graphics.Typeface.NORMAL)
     }
 
     private fun setupAccentSelector() {
-        val current = ThemeManager.getAccent(requireContext())
-        binding.checkPurple.visibility = if (current == ThemeManager.ACCENT_PURPLE) View.VISIBLE else View.GONE
-        binding.checkBlue.visibility = if (current == ThemeManager.ACCENT_BLUE) View.VISIBLE else View.GONE
-        binding.checkGreen.visibility = if (current == ThemeManager.ACCENT_GREEN) View.VISIBLE else View.GONE
-        binding.checkOrange.visibility = if (current == ThemeManager.ACCENT_ORANGE) View.VISIBLE else View.GONE
+        binding.btnAccentPurple.setOnClickListener {
+            ThemeManager.setAccentColor(requireContext(), ThemeManager.ACCENT_PURPLE)
+            Toast.makeText(requireContext(), "Đã chọn màu Tím", Toast.LENGTH_SHORT).show()
+        }
 
-        // Đổi màu nhấn sẽ tạo lại Activity nên toàn bộ app (kể cả thanh điều hướng) đổi màu ngay.
-        binding.btnAccentPurple.setOnClickListener { ThemeManager.setAccent(requireActivity(), ThemeManager.ACCENT_PURPLE) }
-        binding.btnAccentBlue.setOnClickListener { ThemeManager.setAccent(requireActivity(), ThemeManager.ACCENT_BLUE) }
-        binding.btnAccentGreen.setOnClickListener { ThemeManager.setAccent(requireActivity(), ThemeManager.ACCENT_GREEN) }
-        binding.btnAccentOrange.setOnClickListener { ThemeManager.setAccent(requireActivity(), ThemeManager.ACCENT_ORANGE) }
+        binding.btnAccentBlue.setOnClickListener {
+            ThemeManager.setAccentColor(requireContext(), ThemeManager.ACCENT_BLUE)
+            Toast.makeText(requireContext(), "Đã chọn màu Xanh dương", Toast.LENGTH_SHORT).show()
+        }
+
+        binding.btnAccentGreen.setOnClickListener {
+            ThemeManager.setAccentColor(requireContext(), ThemeManager.ACCENT_GREEN)
+            Toast.makeText(requireContext(), "Đã chọn màu Xanh lá", Toast.LENGTH_SHORT).show()
+        }
+
+        binding.btnAccentOrange.setOnClickListener {
+            ThemeManager.setAccentColor(requireContext(), ThemeManager.ACCENT_ORANGE)
+            Toast.makeText(requireContext(), "Đã chọn màu Cam", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun setupShortcutListeners() {
@@ -124,8 +131,6 @@ class SettingsFragment : Fragment() {
         }
         binding.btnExportCsv.setOnClickListener { startExport() }
         binding.btnDeleteData.setOnClickListener { confirmDeleteData() }
-        binding.btnLoadSample.setOnClickListener { confirmLoadSample() }
-        binding.btnRemoveSample.setOnClickListener { removeSample() }
         binding.btnLogout.setOnClickListener { confirmLogout() }
     }
 
@@ -164,27 +169,6 @@ class SettingsFragment : Fragment() {
                 (activity as? com.example.spendly.MainActivity)?.navigateToFragment(LoginFragment())
             }
             .show()
-    }
-
-    private fun confirmLoadSample() {
-        AlertDialog.Builder(requireContext())
-            .setTitle("Nạp dữ liệu mẫu?")
-            .setMessage("Thêm khoảng 3 tháng giao dịch mẫu (ghi chú \"Dữ liệu mẫu\") vào tài khoản này để xem thử Trang chủ, Thống kê, Nhật ký hối tiếc. Giao dịch thật của bạn được giữ nguyên, và bạn có thể xóa riêng dữ liệu mẫu bất cứ lúc nào.")
-            .setNegativeButton("Hủy", null)
-            .setPositiveButton("Nạp") { _, _ ->
-                val ctx = requireContext()
-                val user = AuthRepository.getInstance(ctx).currentUser() ?: return@setPositiveButton
-                val n = SampleDataLoader.load(ctx, user.id)
-                Toast.makeText(ctx, "Đã thêm $n giao dịch mẫu", Toast.LENGTH_LONG).show()
-            }
-            .show()
-    }
-
-    private fun removeSample() {
-        val ctx = requireContext()
-        val user = AuthRepository.getInstance(ctx).currentUser() ?: return
-        val n = SampleDataLoader.remove(ctx, user.id)
-        Toast.makeText(ctx, if (n == 0) "Không có dữ liệu mẫu để xóa" else "Đã xóa $n giao dịch mẫu", Toast.LENGTH_LONG).show()
     }
 
     /** Xóa giao dịch, ngân sách, hạn mức và danh mục tự tạo của tài khoản này (không đụng tới tài khoản đăng nhập). */

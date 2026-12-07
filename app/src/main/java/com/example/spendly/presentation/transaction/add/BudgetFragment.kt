@@ -1,6 +1,5 @@
 package com.example.spendly.presentation.transaction.add
 
-import com.example.spendly.utils.ThemeColors
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
@@ -91,36 +90,36 @@ class BudgetFragment : Fragment() {
             LimitLevel.SAFE -> "An toàn · ${s.percent}%"
         }
         val levelColor = when (s.level) {
-            LimitLevel.OVER -> ThemeColors.danger(ctx)
-            LimitLevel.NEAR -> ThemeColors.warning(ctx)
-            LimitLevel.SAFE -> ThemeColors.success(ctx)
+            LimitLevel.OVER -> 0xFFE35D6A.toInt()
+            LimitLevel.NEAR -> 0xFFD68910.toInt()
+            LimitLevel.SAFE -> 0xFF38AA91.toInt()
         }
         val row = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(14), dp(12), dp(14), dp(12))
-            setBackgroundColor(ThemeColors.surface(ctx))
+            setBackgroundColor(Color.WHITE)
             isClickable = true
             setOnClickListener { editLimit(s.category) }
         }
         val line = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
         line.addView(TextView(ctx).apply {
             text = "${s.category.emoji.ifBlank { "•" }}  ${s.category.name}"
-            textSize = 14f; setTextColor(ThemeColors.text(ctx)); layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+            textSize = 14f; setTextColor(0xFF282638.toInt()); layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
         })
         line.addView(TextView(ctx).apply { text = levelText; textSize = 11f; setTextColor(levelColor) })
         row.addView(line)
         val detail = "${MoneyFormat.group(s.used)} / ${MoneyFormat.vnd(s.limit)}" +
             if (s.overBy > 0) " · vượt ${MoneyFormat.vnd(s.overBy)}" else ""
-        row.addView(TextView(ctx).apply { text = detail; textSize = 12f; setTextColor(ThemeColors.muted(ctx)); setPadding(0, dp(6), 0, dp(7)) })
+        row.addView(TextView(ctx).apply { text = detail; textSize = 12f; setTextColor(0xFF777584.toInt()); setPadding(0, dp(6), 0, dp(7)) })
         row.addView(
             ProgressBar(ctx, null, android.R.attr.progressBarStyleHorizontal).apply {
                 max = 100; progress = s.percent.coerceAtMost(100)
-                progressTintList = ColorStateList.valueOf(if (s.level == LimitLevel.OVER) ThemeColors.danger(ctx) else ThemeColors.primary(ctx))
+                progressTintList = ColorStateList.valueOf(if (s.level == LimitLevel.OVER) 0xFFEF6474.toInt() else 0xFF8058F5.toInt())
             },
             LinearLayout.LayoutParams(-1, dp(6)),
         )
         val card = com.google.android.material.card.MaterialCardView(ctx).apply {
-            radius = dp(18).toFloat(); cardElevation = 0f; setCardBackgroundColor(ThemeColors.surface(ctx)); addView(row)
+            radius = dp(18).toFloat(); cardElevation = 0f; setCardBackgroundColor(Color.WHITE); addView(row)
         }
         return card.also { it.layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) } }
     }

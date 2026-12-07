@@ -1,32 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Thanh điều hướng dưới: nền theo giao diện, tab đang chọn đổi màu (xem NavigationHelper.setupBottomToolbar). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="72dp"
-    android:background="@drawable/bg_nav_bar"
-    android:elevation="12dp"
-    android:gravity="center"
     android:orientation="horizontal"
-    android:paddingHorizontal="8dp">
+    android:gravity="center"
+    android:background="@android:color/white">
 
     <include
-        android:id="@+id/nav_home"
-        layout="@layout/item_toolbar_home" />
+        layout="@layout/item_toolbar_home"
+        android:id="@+id/nav_home" />
 
     <include
-        android:id="@+id/nav_history"
-        layout="@layout/item_toolbar_history" />
+        layout="@layout/item_toolbar_history"
+        android:id="@+id/nav_history" />
 
     <include
-        android:id="@+id/nav_add"
-        layout="@layout/item_toolbar_add" />
+        layout="@layout/item_toolbar_add"
+        android:id="@+id/nav_add" />
 
     <include
-        android:id="@+id/nav_statistics"
-        layout="@layout/item_toolbar_statistics" />
+        layout="@layout/item_toolbar_statistics"
+        android:id="@+id/nav_statistics" />
 
     <include
-        android:id="@+id/nav_settings"
-        layout="@layout/item_toolbar_settings" />
+        layout="@layout/item_toolbar_settings"
+        android:id="@+id/nav_settings" />
 
 </LinearLayout>
