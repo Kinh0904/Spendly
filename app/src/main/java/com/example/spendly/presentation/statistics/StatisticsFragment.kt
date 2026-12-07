@@ -1,5 +1,6 @@
 package com.example.spendly.presentation.statistics
 
+import com.example.spendly.utils.ThemeColors
 import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -8,7 +9,15 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import android.content.res.ColorStateList
+import android.text.Editable
+import android.text.TextWatcher
+import android.widget.EditText
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import com.example.spendly.R
+import com.example.spendly.domain.transaction.MoneyFormat
+import com.example.spendly.domain.transaction.Period
 import com.example.spendly.databinding.FragmentStatisticsBinding
 import com.example.spendly.databinding.ItemStatisticsCategoryBinding
 
@@ -37,6 +46,7 @@ class StatisticsFragment : Fragment() {
             com.example.spendly.utils.NavigationHelper.Destination.STATISTICS
         )
         setupSelectorListeners()
+        binding.budgetCard.root.setOnClickListener { showBudgetDialog() }
         observeViewModel()
     }
 
@@ -44,13 +54,13 @@ class StatisticsFragment : Fragment() {
         val periodSelector = binding.periodSelector
 
         periodSelector.btnPeriodWeek.setOnClickListener {
-            viewModel.setPeriod(StatisticsPeriod.WEEK)
+            viewModel.setPeriod(Period.WEEK)
         }
         periodSelector.btnPeriodYear.setOnClickListener {
-            viewModel.setPeriod(StatisticsPeriod.YEAR)
+            viewModel.setPeriod(Period.YEAR)
         }
         periodSelector.btnPeriodMonth.setOnClickListener {
-            viewModel.setPeriod(StatisticsPeriod.MONTH)
+            viewModel.setPeriod(Period.MONTH)
         }
 
         periodSelector.btnChartTypeBar.setOnClickListener {
@@ -69,6 +79,7 @@ class StatisticsFragment : Fragment() {
             // Render Chart Card
             binding.chartCard.tvChartTotalLabel.text = state.totalLabel
             binding.chartCard.tvChartTotalAmount.text = state.totalAmountFormatted
+            binding.chartCard.tvChartEmpty.visibility = if (state.isEmpty) View.VISIBLE else View.GONE
 
             if (state.chartType == ChartType.BAR) {
                 binding.chartCard.barChartView.visibility = View.VISIBLE
@@ -82,10 +93,13 @@ class StatisticsFragment : Fragment() {
                 binding.comparisonCard.tvComparisonTitle.text = state.comparisonTitle
                 binding.comparisonCard.tvComparisonPercent.text = state.comparisonPercent
                 binding.comparisonCard.tvComparisonDesc.text = state.comparisonDesc
+                renderTrend(state.comparisonTrend)
             } else {
                 binding.chartCard.barChartView.visibility = View.GONE
                 binding.chartCard.pieChartView.visibility = View.VISIBLE
                 binding.chartCard.pieChartView.setData(state.pieSlices)
+                // Không có chi tiêu thì không vẽ hình tròn rỗng.
+                binding.chartCard.pieChartView.visibility = if (state.isEmpty) View.GONE else View.VISIBLE
 
                 // Show category list, hide comparison card
                 binding.comparisonCard.root.visibility = View.GONE
@@ -99,10 +113,78 @@ class StatisticsFragment : Fragment() {
             binding.budgetCard.tvBudgetUsed.text = state.budgetUsedText
             binding.budgetCard.progressBudget.progress = state.budgetProgress
             binding.budgetCard.tvBudgetRemaining.text = state.budgetRemainingText
+            binding.budgetCard.tvBudgetHint.text = state.budgetHint
+            binding.budgetCard.tvBudgetHint.visibility = if (state.budgetHint.isEmpty()) View.GONE else View.VISIBLE
+            binding.budgetCard.progressBudget.setIndicatorColor(
+                if (state.budgetOver) ThemeColors.danger(requireContext()) else ThemeColors.primary(requireContext()),
+            )
+            binding.budgetCard.tvBudgetRemaining.setTextColor(
+                if (state.budgetOver) ThemeColors.danger(requireContext()) else ThemeColors.muted(requireContext()),
+            )
+            lastMonthlyBudget = state.monthlyBudget
         }
     }
 
-    private fun renderPeriodSelector(period: StatisticsPeriod) {
+    private var lastMonthlyBudget: Long? = null
+
+    /** Chi ít hơn kỳ trước là tin tốt (xanh, mũi tên xuống); chi nhiều hơn là cảnh báo (đỏ, mũi tên lên). */
+    private fun renderTrend(trend: Trend) {
+        val card = binding.comparisonCard
+        val color = when (trend) {
+            Trend.DOWN -> ThemeColors.success(requireContext())
+            Trend.UP -> ThemeColors.danger(requireContext())
+            else -> ThemeColors.muted(requireContext())
+        }
+        card.tvComparisonPercent.setTextColor(color)
+        card.ivComparisonIcon.imageTintList = ColorStateList.valueOf(color)
+        card.ivComparisonIcon.scaleY = if (trend == Trend.UP) -1f else 1f
+        card.ivComparisonIcon.visibility = if (trend == Trend.UNKNOWN || trend == Trend.SAME) View.INVISIBLE else View.VISIBLE
+    }
+
+    private fun showBudgetDialog() {
+        val input = EditText(requireContext()).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            hint = getString(R.string.stats_budget_dialog_hint)
+            lastMonthlyBudget?.let { setText(MoneyFormat.group(it)) }
+            setSelection(text.length)
+            addTextChangedListener(object : TextWatcher {
+                private var busy = false
+                override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, a: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, st: Int, b: Int, c: Int) = Unit
+                override fun afterTextChanged(s: Editable?) {
+                    if (busy) return
+                    busy = true
+                    val digits = s.toString().filter { it in '0'..'9' }.take(12).trimStart('0')
+                    val f = if (digits.isEmpty()) "" else MoneyFormat.group(digits.toLong())
+                    if (f != s.toString()) { setText(f); setSelection(f.length) }
+                    busy = false
+                }
+            })
+        }
+        val pad = (20 * resources.displayMetrics.density).toInt()
+        val container = android.widget.FrameLayout(requireContext()).apply {
+            setPadding(pad, pad / 2, pad, 0)
+            addView(input)
+        }
+        val builder = AlertDialog.Builder(requireContext())
+            .setTitle(R.string.stats_budget_dialog_title)
+            .setView(container)
+            .setNegativeButton(R.string.entry_cancel, null)
+            .setPositiveButton(R.string.stats_budget_save) { _, _ ->
+                val amount = MoneyFormat.parse(input.text.toString())
+                if (amount == null) {
+                    Toast.makeText(requireContext(), R.string.stats_budget_invalid, Toast.LENGTH_SHORT).show()
+                } else {
+                    viewModel.setMonthlyBudget(amount)
+                }
+            }
+        if (lastMonthlyBudget != null) {
+            builder.setNeutralButton(R.string.stats_budget_clear) { _, _ -> viewModel.setMonthlyBudget(null) }
+        }
+        builder.show()
+    }
+
+    private fun renderPeriodSelector(period: Period) {
         val ps = binding.periodSelector
 
         resetSelectorPill(ps.btnPeriodWeek)
@@ -110,9 +192,9 @@ class StatisticsFragment : Fragment() {
         resetSelectorPill(ps.btnPeriodMonth)
 
         when (period) {
-            StatisticsPeriod.WEEK -> highlightSelectorPill(ps.btnPeriodWeek)
-            StatisticsPeriod.MONTH -> highlightSelectorPill(ps.btnPeriodMonth)
-            StatisticsPeriod.YEAR -> highlightSelectorPill(ps.btnPeriodYear)
+            Period.WEEK -> highlightSelectorPill(ps.btnPeriodWeek)
+            Period.MONTH -> highlightSelectorPill(ps.btnPeriodMonth)
+            Period.YEAR -> highlightSelectorPill(ps.btnPeriodYear)
         }
     }
 
@@ -130,13 +212,13 @@ class StatisticsFragment : Fragment() {
 
     private fun highlightSelectorPill(textView: TextView) {
         textView.setBackgroundResource(R.drawable.bg_statistics_pill_active)
-        textView.setTextColor(Color.parseColor("#27243A"))
+        textView.setTextColor(ThemeColors.text(requireContext()))
         textView.setTypeface(null, android.graphics.Typeface.BOLD)
     }
 
     private fun resetSelectorPill(textView: TextView) {
         textView.background = null
-        textView.setTextColor(Color.parseColor("#7A768F"))
+        textView.setTextColor(ThemeColors.muted(requireContext()))
         textView.setTypeface(null, android.graphics.Typeface.NORMAL)
     }
 

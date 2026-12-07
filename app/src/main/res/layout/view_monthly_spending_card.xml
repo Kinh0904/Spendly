@@ -4,7 +4,7 @@
     style="@style/Widget.Material3.CardView.Elevated"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    app:cardBackgroundColor="#EFEBFD"
+    app:cardBackgroundColor="?attr/colorPrimaryContainer"
     app:cardCornerRadius="20dp"
     app:cardElevation="0dp"
     app:strokeWidth="0dp">
@@ -20,7 +20,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Chi tiêu tháng này"
-            android:textColor="#5C5572"
+            android:textColor="@color/spendly_muted"
             android:textSize="13sp"
             android:textStyle="bold"
             app:layout_constraintStart_toStartOf="parent"
@@ -31,11 +31,11 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_pill_green"
-            android:backgroundTint="#7C4DFF"
+            android:backgroundTint="?attr/colorPrimary"
             android:paddingHorizontal="10dp"
             android:paddingVertical="4dp"
             android:text="3,85 triệu đ"
-            android:textColor="#FFFFFF"
+            android:textColor="?attr/colorOnPrimary"
             android:textSize="11sp"
             android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
@@ -48,7 +48,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:text="3.850.000 đ"
-            android:textColor="#1E1B2E"
+            android:textColor="@color/spendly_text"
             android:textSize="30sp"
             android:textStyle="bold"
             app:layout_constraintStart_toStartOf="parent"
@@ -61,7 +61,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:text="↓ 12%  so với tháng trước"
-            android:textColor="#00B894"
+            android:textColor="@color/spendly_success"
             android:textSize="12sp"
             android:textStyle="bold"
             app:layout_constraintStart_toStartOf="parent"
@@ -89,14 +89,14 @@
                     android:layout_width="14dp"
                     android:layout_height="24dp"
                     android:background="@drawable/bg_pill_green"
-                    android:backgroundTint="#D1C7FB" />
+                    android:backgroundTint="?attr/colorPrimaryContainer" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="T1"
-                    android:textColor="#7A7889"
+                    android:textColor="@color/spendly_muted"
                     android:textSize="10sp" />
             </LinearLayout>
 
@@ -112,14 +112,14 @@
                     android:layout_width="14dp"
                     android:layout_height="32dp"
                     android:background="@drawable/bg_pill_green"
-                    android:backgroundTint="#D1C7FB" />
+                    android:backgroundTint="?attr/colorPrimaryContainer" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="T2"
-                    android:textColor="#7A7889"
+                    android:textColor="@color/spendly_muted"
                     android:textSize="10sp" />
             </LinearLayout>
 
@@ -135,14 +135,14 @@
                     android:layout_width="14dp"
                     android:layout_height="20dp"
                     android:background="@drawable/bg_pill_green"
-                    android:backgroundTint="#D1C7FB" />
+                    android:backgroundTint="?attr/colorPrimaryContainer" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="T3"
-                    android:textColor="#7A7889"
+                    android:textColor="@color/spendly_muted"
                     android:textSize="10sp" />
             </LinearLayout>
 
@@ -158,14 +158,14 @@
                     android:layout_width="14dp"
                     android:layout_height="22dp"
                     android:background="@drawable/bg_pill_green"
-                    android:backgroundTint="#D1C7FB" />
+                    android:backgroundTint="?attr/colorPrimaryContainer" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="T4"
-                    android:textColor="#7A7889"
+                    android:textColor="@color/spendly_muted"
                     android:textSize="10sp" />
             </LinearLayout>
 
@@ -181,14 +181,14 @@
                     android:layout_width="14dp"
                     android:layout_height="38dp"
                     android:background="@drawable/bg_pill_green"
-                    android:backgroundTint="#7C4DFF" />
+                    android:backgroundTint="?attr/colorPrimary" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="T5"
-                    android:textColor="#7C4DFF"
+                    android:textColor="?attr/colorPrimary"
                     android:textSize="10sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -205,14 +205,14 @@
                     android:layout_width="14dp"
                     android:layout_height="26dp"
                     android:background="@drawable/bg_pill_green"
-                    android:backgroundTint="#D1C7FB" />
+                    android:backgroundTint="?attr/colorPrimaryContainer" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="T6"
-                    android:textColor="#7A7889"
+                    android:textColor="@color/spendly_muted"
                     android:textSize="10sp" />
             </LinearLayout>
 

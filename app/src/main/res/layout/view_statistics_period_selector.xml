@@ -22,7 +22,7 @@
             android:focusable="true"
             android:gravity="center"
             android:text="Tuần"
-            android:textColor="#27243A"
+            android:textColor="@color/spendly_text"
             android:textSize="13sp"
             android:textStyle="bold" />
 
@@ -34,7 +34,7 @@
             android:focusable="true"
             android:gravity="center"
             android:text="Năm"
-            android:textColor="#7A768F"
+            android:textColor="@color/spendly_muted"
             android:textSize="13sp" />
 
         <TextView
@@ -45,7 +45,7 @@
             android:focusable="true"
             android:gravity="center"
             android:text="Tháng"
-            android:textColor="#7A768F"
+            android:textColor="@color/spendly_muted"
             android:textSize="13sp" />
     </LinearLayout>
 
@@ -68,7 +68,7 @@
             android:focusable="true"
             android:gravity="center"
             android:text="Cột"
-            android:textColor="#27243A"
+            android:textColor="@color/spendly_text"
             android:textSize="13sp"
             android:textStyle="bold" />
 
@@ -80,7 +80,7 @@
             android:focusable="true"
             android:gravity="center"
             android:text="Tròn"
-            android:textColor="#7A768F"
+            android:textColor="@color/spendly_muted"
             android:textSize="13sp" />
     </LinearLayout>
 
