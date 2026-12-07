@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/spendly_bg">
+    android:background="#F6F4FC">
 
     <LinearLayout
         android:id="@+id/journal_header"
@@ -22,14 +22,14 @@
             android:layout_height="42dp"
             android:gravity="center"
             android:text="‹"
-            android:textColor="@color/spendly_text"
+            android:textColor="#1E1B2E"
             android:textSize="30sp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Nhật ký hối tiếc"
-            android:textColor="@color/spendly_text"
+            android:textColor="#1E1B2E"
             android:textSize="19sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -53,7 +53,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@color/spendly_surface"
+                android:background="#FFFFFF"
                 android:orientation="vertical"
                 android:padding="16dp">
 
@@ -61,7 +61,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Tháng này"
-                    android:textColor="@color/spendly_muted"
+                    android:textColor="#7A7889"
                     android:textSize="12sp" />
 
                 <TextView
@@ -69,7 +69,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:textColor="@color/spendly_danger"
+                    android:textColor="#E35D6A"
                     android:textSize="26sp"
                     android:textStyle="bold" />
 
@@ -78,7 +78,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:textColor="@color/spendly_muted"
+                    android:textColor="#7A7889"
                     android:textSize="13sp" />
 
                 <TextView
@@ -86,7 +86,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:textColor="@color/spendly_text"
+                    android:textColor="#1E1B2E"
                     android:textSize="13sp"
                     android:visibility="gone" />
 
@@ -95,7 +95,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:textColor="@color/spendly_text"
+                    android:textColor="#1E1B2E"
                     android:textSize="13sp"
                     android:visibility="gone" />
             </LinearLayout>
@@ -105,7 +105,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
                 android:text="Các khoản đã hối tiếc"
-                android:textColor="@color/spendly_text"
+                android:textColor="#1E1B2E"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -114,7 +114,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:background="@color/spendly_surface"
+                android:background="#FFFFFF"
                 android:orientation="vertical"
                 android:paddingHorizontal="12dp"
                 android:paddingVertical="4dp" />
@@ -127,7 +127,7 @@
                 android:gravity="center"
                 android:padding="24dp"
                 android:text="Chưa có khoản nào được đánh dấu hối tiếc.\nMở một khoản chi trong Lịch sử và chọn “Đánh giá khoản này”."
-                android:textColor="@color/spendly_muted"
+                android:textColor="#7A7889"
                 android:textSize="13sp"
                 android:visibility="gone" />
         </LinearLayout>

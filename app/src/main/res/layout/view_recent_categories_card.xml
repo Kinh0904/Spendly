@@ -4,10 +4,10 @@
     style="@style/Widget.Material3.CardView.Elevated"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    app:cardBackgroundColor="@color/spendly_surface"
+    app:cardBackgroundColor="#FFFFFF"
     app:cardCornerRadius="16dp"
     app:cardElevation="0dp"
-    app:strokeColor="@color/spendly_border"
+    app:strokeColor="#E2EFE5"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -21,7 +21,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Danh mục gần đây"
-            android:textColor="@color/spendly_text"
+            android:textColor="#1E1B2E"
             android:textSize="13sp"
             android:textStyle="bold" />
 
@@ -37,7 +37,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:text="Chưa có khoản chi tháng này"
-            android:textColor="@color/spendly_muted"
+            android:textColor="#7A7889"
             android:textSize="11sp"
             android:visibility="gone" />
 

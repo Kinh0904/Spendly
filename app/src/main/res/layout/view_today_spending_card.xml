@@ -4,10 +4,10 @@
     style="@style/Widget.Material3.CardView.Elevated"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    app:cardBackgroundColor="@color/spendly_surface"
+    app:cardBackgroundColor="#FFFFFF"
     app:cardCornerRadius="16dp"
     app:cardElevation="0dp"
-    app:strokeColor="@color/spendly_border"
+    app:strokeColor="#E2EFE5"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -27,7 +27,7 @@
                 android:layout_height="16dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_receipt"
-                app:tint="?attr/colorPrimary" />
+                app:tint="#7C4DFF" />
 
             <TextView
                 android:layout_width="0dp"
@@ -35,7 +35,7 @@
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
                 android:text="Chi hôm nay"
-                android:textColor="@color/spendly_text"
+                android:textColor="#1E1B2E"
                 android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -45,7 +45,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:textColor="@color/spendly_muted"
+            android:textColor="#7A7889"
             android:textSize="11sp" />
 
         <LinearLayout
@@ -64,7 +64,7 @@
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="@color/spendly_text"
+                android:textColor="#1E1B2E"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
@@ -73,7 +73,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
-                android:textColor="@color/spendly_muted"
+                android:textColor="#7A7889"
                 android:textSize="11sp" />
         </LinearLayout>
 
@@ -93,7 +93,7 @@
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="@color/spendly_text"
+                android:textColor="#1E1B2E"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
@@ -102,7 +102,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
-                android:textColor="@color/spendly_muted"
+                android:textColor="#7A7889"
                 android:textSize="11sp" />
         </LinearLayout>
 
@@ -122,7 +122,7 @@
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="@color/spendly_text"
+                android:textColor="#1E1B2E"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
@@ -131,7 +131,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
-                android:textColor="@color/spendly_muted"
+                android:textColor="#7A7889"
                 android:textSize="11sp" />
         </LinearLayout>
 
@@ -141,7 +141,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="Hôm nay bạn chưa ghi khoản chi nào"
-            android:textColor="@color/spendly_muted"
+            android:textColor="#A9A4BD"
             android:textSize="11sp"
             android:visibility="gone" />
 

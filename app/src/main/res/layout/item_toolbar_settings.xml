@@ -1,38 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="0dp"
     android:layout_height="match_parent"
     android:layout_weight="1"
-    android:background="?attr/selectableItemBackgroundBorderless"
-    android:clickable="true"
-    android:focusable="true"
+    android:orientation="vertical"
     android:gravity="center"
-    android:orientation="vertical">
+    android:paddingVertical="8dp">
 
-    <FrameLayout
-        android:id="@+id/nav_pill"
-        android:layout_width="56dp"
-        android:layout_height="32dp"
-        android:background="@drawable/bg_nav_pill">
-
-        <ImageView
-            android:id="@+id/nav_icon"
-            android:layout_width="22dp"
-            android:layout_height="22dp"
-            android:layout_gravity="center"
-            android:contentDescription="@string/nav_settings"
-            android:src="@drawable/ic_settings"
-            app:tint="@color/spendly_navigation" />
-    </FrameLayout>
+    <ImageView
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:src="@drawable/ic_settings"
+        android:contentDescription="@string/nav_settings" />
 
     <TextView
-        android:id="@+id/nav_label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
         android:text="@string/nav_settings"
-        android:textColor="@color/spendly_navigation"
-        android:textSize="11sp" />
+        android:textSize="10sp" />
 
 </LinearLayout>

@@ -1,6 +1,5 @@
 package com.example.spendly.presentation.history
 
-import com.example.spendly.utils.ThemeColors
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
@@ -112,11 +111,11 @@ class HistoryFragment : Fragment() {
     private fun stylePill(tv: TextView, active: Boolean) {
         if (active) {
             tv.setBackgroundResource(R.drawable.bg_statistics_pill_active)
-            tv.setTextColor(ThemeColors.text(requireContext()))
+            tv.setTextColor(Color.parseColor("#27243A"))
             tv.setTypeface(null, Typeface.BOLD)
         } else {
             tv.background = null
-            tv.setTextColor(ThemeColors.muted(requireContext()))
+            tv.setTextColor(Color.parseColor("#7A768F"))
             tv.setTypeface(null, Typeface.NORMAL)
         }
     }
@@ -152,7 +151,7 @@ class HistoryFragment : Fragment() {
             val worthTag = if (tx.worth == Worth.NONE) "" else " • ${tx.worth.label}"
             b.tvTxDateCategory.text = "${cat.name} • ${DateLabels.relative(tx.date, LocalDate.now())}$worthTag"
             b.tvTxAmount.text = MoneyFormat.signed(tx.amount, tx.type)
-            b.tvTxAmount.setTextColor(TransactionUi.amountColor(b.root.context, tx.type))
+            b.tvTxAmount.setTextColor(TransactionUi.amountColor(tx.type))
             b.ivTxIcon.setImageResource(TransactionUi.iconRes(cat.id))
             b.ivTxIcon.imageTintList = ColorStateList.valueOf(Color.parseColor(cat.colorHex))
             b.ivTxIcon.backgroundTintList = ColorStateList.valueOf(TransactionUi.softColor(cat.colorHex))
