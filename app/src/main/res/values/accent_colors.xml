@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Màu nhấn người dùng có thể chọn trong Cài đặt -->
+    <color name="accent_purple_primary">#7C4DFF</color>
+    <color name="accent_purple_on_primary">#FFFFFF</color>
+    <color name="accent_purple_container">#EFE9FF</color>
+    <color name="accent_purple_on_container">#4A2DB5</color>
+    <color name="accent_purple_pressed">#6035E0</color>
+    <color name="accent_blue_primary">#2F6FED</color>
+    <color name="accent_blue_on_primary">#FFFFFF</color>
+    <color name="accent_blue_container">#E6EEFF</color>
+    <color name="accent_blue_on_container">#1E4DB7</color>
+    <color name="accent_blue_pressed">#1F58D0</color>
+    <color name="accent_green_primary">#0F9D6B</color>
+    <color name="accent_green_on_primary">#FFFFFF</color>
+    <color name="accent_green_container">#DFF5EA</color>
+    <color name="accent_green_on_container">#0A6B47</color>
+    <color name="accent_green_pressed">#0B7F55</color>
+    <color name="accent_orange_primary">#EF6C1A</color>
+    <color name="accent_orange_on_primary">#FFFFFF</color>
+    <color name="accent_orange_container">#FFEBDB</color>
+    <color name="accent_orange_on_container">#A04A0A</color>
+    <color name="accent_orange_pressed">#CC5A10</color>
+</resources>

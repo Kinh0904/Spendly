@@ -4,29 +4,58 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.fragment.app.Fragment
+import com.example.spendly.MainActivity
 import com.example.spendly.databinding.FragmentReceiptBinding
+import com.example.spendly.presentation.transaction.add.ExpenseEntryFragment
+import com.example.spendly.utils.NavigationHelper
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
+/**
+ * Màn "Quét hóa đơn". Phiên bản này CHƯA có camera và nhận dạng chữ (OCR) nên không tự đọc được hóa đơn
+ * và không lưu giao dịch giả: mọi lựa chọn đều dẫn tới form ghi chi tiêu để người dùng nhập tay.
+ */
 class ReceiptFragment : Fragment() {
+
     private var _binding: FragmentReceiptBinding? = null
     private val binding get() = _binding!!
-    private var flashOn = false
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View { _binding = FragmentReceiptBinding.inflate(inflater, container, false); return binding.root }
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        _binding = FragmentReceiptBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        binding.flashButton.visibility = View.GONE // không có camera nên không có đèn flash
         binding.closeScanner.setOnClickListener { parentFragmentManager.popBackStack() }
-        binding.flashButton.setOnClickListener { flashOn = !flashOn; binding.flashButton.text = if(flashOn) "⚡ Bật" else "⚡" }
-        binding.galleryButton.setOnClickListener { Toast.makeText(requireContext(), "Chọn ảnh sẽ khả dụng khi tích hợp bộ chọn ảnh", Toast.LENGTH_LONG).show() }
-        binding.captureReceipt.setOnClickListener { reviewReceipt() }
-        binding.manualReceipt.setOnClickListener { reviewReceipt() }
-        binding.aiReceipt.setOnClickListener { Toast.makeText(requireContext(), "Nhận dạng AI chưa được kết nối; bạn có thể nhập thủ công.", Toast.LENGTH_LONG).show(); reviewReceipt() }
+        binding.manualReceipt.setOnClickListener { openManualEntry() }
+        binding.historyButton.setOnClickListener {
+            (activity as? MainActivity)?.let { NavigationHelper.navigateTo(it, NavigationHelper.Destination.HISTORY) }
+        }
+        val explain = View.OnClickListener { explainThenManual() }
+        binding.captureReceipt.setOnClickListener(explain)
+        binding.galleryButton.setOnClickListener(explain)
+        binding.aiReceipt.setOnClickListener(explain)
     }
-    private fun reviewReceipt() {
-        val form = layoutInflater.inflate(com.example.spendly.R.layout.dialog_receipt_review, null)
-        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext()).setView(form).create()
-        dialog.show()
-        dialog.findViewById<View>(com.example.spendly.R.id.rescan_receipt)?.setOnClickListener { dialog.dismiss() }
-        dialog.findViewById<View>(com.example.spendly.R.id.save_receipt)?.setOnClickListener { Toast.makeText(requireContext(), "Đã lưu giao dịch hóa đơn (bản demo)", Toast.LENGTH_SHORT).show(); dialog.dismiss(); parentFragmentManager.popBackStack() }
+
+    private fun explainThenManual() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Chưa đọc được hóa đơn tự động")
+            .setMessage(
+                "Phiên bản hiện tại của Spendly chưa có camera và nhận dạng chữ trên hóa đơn, " +
+                    "nên mình không tự điền số tiền được. Bạn nhập số tiền và danh mục giúp mình nhé.",
+            )
+            .setNegativeButton("Đóng", null)
+            .setPositiveButton("Nhập thủ công") { _, _ -> openManualEntry() }
+            .show()
     }
+
+    private fun openManualEntry() {
+        // Thay màn hình quét bằng form để nút quay lại về đúng nơi đã mở "Quét hóa đơn".
+        parentFragmentManager.popBackStack()
+        (activity as? MainActivity)?.navigateToFragment(ExpenseEntryFragment.newAdd(NavigationHelper.Destination.HOME))
+    }
+
     override fun onDestroyView() { super.onDestroyView(); _binding = null }
 }

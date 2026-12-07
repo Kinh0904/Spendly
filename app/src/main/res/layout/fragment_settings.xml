@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F8F7FC"
+    android:background="@color/spendly_bg"
     tools:context=".presentation.settings.SettingsFragment">
 
     <ScrollView
@@ -31,7 +31,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Cài đặt &amp; Giao diện"
-                android:textColor="#1E1B2E"
+                android:textColor="@color/spendly_text"
                 android:textSize="22sp"
                 android:textStyle="bold" />
 
@@ -41,7 +41,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                app:cardBackgroundColor="#FFFFFF"
+                app:cardBackgroundColor="@color/spendly_surface"
                 app:cardCornerRadius="20dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp">
@@ -56,7 +56,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Chế độ hiển thị"
-                        android:textColor="#1E1B2E"
+                        android:textColor="@color/spendly_text"
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
@@ -77,7 +77,7 @@
                             android:focusable="true"
                             android:gravity="center"
                             android:text="☀️ Sáng"
-                            android:textColor="#7A768F"
+                            android:textColor="@color/spendly_muted"
                             android:textSize="13sp" />
 
                         <TextView
@@ -89,7 +89,7 @@
                             android:focusable="true"
                             android:gravity="center"
                             android:text="🌙 Tối"
-                            android:textColor="#7A768F"
+                            android:textColor="@color/spendly_muted"
                             android:textSize="13sp" />
 
                         <TextView
@@ -102,7 +102,7 @@
                             android:focusable="true"
                             android:gravity="center"
                             android:text="🔄 Hệ thống"
-                            android:textColor="#27243A"
+                            android:textColor="@color/spendly_text"
                             android:textSize="13sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -116,7 +116,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                app:cardBackgroundColor="#FFFFFF"
+                app:cardBackgroundColor="@color/spendly_surface"
                 app:cardCornerRadius="20dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp">
@@ -131,7 +131,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Tông màu chủ đạo"
-                        android:textColor="#1E1B2E"
+                        android:textColor="@color/spendly_text"
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
@@ -139,55 +139,151 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:gravity="center"
                         android:orientation="horizontal">
 
-                        <!-- Accent Purple -->
-                        <ImageView
-                            android:id="@+id/btnAccentPurple"
-                            android:layout_width="44dp"
-                            android:layout_height="44dp"
-                            android:background="@drawable/bg_circle_avatar"
-                            android:backgroundTint="#7C4DFF"
-                            android:clickable="true"
-                            android:contentDescription="Tím"
-                            android:focusable="true" />
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical">
 
-                        <!-- Accent Blue -->
-                        <ImageView
-                            android:id="@+id/btnAccentBlue"
-                            android:layout_width="44dp"
-                            android:layout_height="44dp"
-                            android:layout_marginStart="16dp"
-                            android:background="@drawable/bg_circle_avatar"
-                            android:backgroundTint="#2980B9"
-                            android:clickable="true"
-                            android:contentDescription="Xanh dương"
-                            android:focusable="true" />
+                            <FrameLayout
+                                android:id="@+id/btnAccentPurple"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:background="@drawable/bg_circle_avatar"
+                                android:backgroundTint="@color/accent_purple_primary"
+                                android:clickable="true"
+                                android:contentDescription="Tím"
+                                android:focusable="true">
 
-                        <!-- Accent Green -->
-                        <ImageView
-                            android:id="@+id/btnAccentGreen"
-                            android:layout_width="44dp"
-                            android:layout_height="44dp"
-                            android:layout_marginStart="16dp"
-                            android:background="@drawable/bg_circle_avatar"
-                            android:backgroundTint="#2ECC71"
-                            android:clickable="true"
-                            android:contentDescription="Xanh lá"
-                            android:focusable="true" />
+                                <ImageView
+                                    android:id="@+id/checkPurple"
+                                    android:layout_width="24dp"
+                                    android:layout_height="24dp"
+                                    android:layout_gravity="center"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_check"
+                                    android:visibility="gone" />
+                            </FrameLayout>
 
-                        <!-- Accent Orange -->
-                        <ImageView
-                            android:id="@+id/btnAccentOrange"
-                            android:layout_width="44dp"
-                            android:layout_height="44dp"
-                            android:layout_marginStart="16dp"
-                            android:background="@drawable/bg_circle_avatar"
-                            android:backgroundTint="#E67E22"
-                            android:clickable="true"
-                            android:contentDescription="Cam"
-                            android:focusable="true" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:text="Tím"
+                                android:textColor="@color/spendly_muted"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical">
+
+                            <FrameLayout
+                                android:id="@+id/btnAccentBlue"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:background="@drawable/bg_circle_avatar"
+                                android:backgroundTint="@color/accent_blue_primary"
+                                android:clickable="true"
+                                android:contentDescription="Xanh dương"
+                                android:focusable="true">
+
+                                <ImageView
+                                    android:id="@+id/checkBlue"
+                                    android:layout_width="24dp"
+                                    android:layout_height="24dp"
+                                    android:layout_gravity="center"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_check"
+                                    android:visibility="gone" />
+                            </FrameLayout>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:text="Xanh dương"
+                                android:textColor="@color/spendly_muted"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical">
+
+                            <FrameLayout
+                                android:id="@+id/btnAccentGreen"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:background="@drawable/bg_circle_avatar"
+                                android:backgroundTint="@color/accent_green_primary"
+                                android:clickable="true"
+                                android:contentDescription="Xanh lá"
+                                android:focusable="true">
+
+                                <ImageView
+                                    android:id="@+id/checkGreen"
+                                    android:layout_width="24dp"
+                                    android:layout_height="24dp"
+                                    android:layout_gravity="center"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_check"
+                                    android:visibility="gone" />
+                            </FrameLayout>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:text="Xanh lá"
+                                android:textColor="@color/spendly_muted"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical">
+
+                            <FrameLayout
+                                android:id="@+id/btnAccentOrange"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:background="@drawable/bg_circle_avatar"
+                                android:backgroundTint="@color/accent_orange_primary"
+                                android:clickable="true"
+                                android:contentDescription="Cam"
+                                android:focusable="true">
+
+                                <ImageView
+                                    android:id="@+id/checkOrange"
+                                    android:layout_width="24dp"
+                                    android:layout_height="24dp"
+                                    android:layout_gravity="center"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_check"
+                                    android:visibility="gone" />
+                            </FrameLayout>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:text="Cam"
+                                android:textColor="@color/spendly_muted"
+                                android:textSize="12sp" />
+                        </LinearLayout>
                     </LinearLayout>
 
                 </LinearLayout>
@@ -199,7 +295,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                app:cardBackgroundColor="#FFFFFF"
+                app:cardBackgroundColor="@color/spendly_surface"
                 app:cardCornerRadius="20dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp">
@@ -224,7 +320,7 @@
                             android:layout_height="24dp"
                             android:contentDescription="Categories"
                             android:src="@drawable/ic_shopping"
-                            app:tint="#7C4DFF" />
+                            app:tint="?attr/colorPrimary" />
 
                         <TextView
                             android:layout_width="0dp"
@@ -232,7 +328,7 @@
                             android:layout_marginStart="12dp"
                             android:layout_weight="1"
                             android:text="Quản lý danh mục"
-                            android:textColor="#1E1B2E"
+                            android:textColor="@color/spendly_text"
                             android:textSize="14sp"
                             android:textStyle="bold" />
 
@@ -241,14 +337,14 @@
                             android:layout_height="18dp"
                             android:contentDescription="Chevron"
                             android:src="@drawable/ic_chevron_right"
-                            app:tint="#7A7889" />
+                            app:tint="@color/spendly_muted" />
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginHorizontal="12dp"
-                        android:background="#EEF4EF" />
+                        android:background="@color/spendly_border" />
 
                     <LinearLayout
                         android:id="@+id/btnBudgetSettings"
@@ -264,7 +360,7 @@
                             android:layout_height="24dp"
                             android:contentDescription="Budget"
                             android:src="@drawable/ic_roadmap"
-                            app:tint="#7C4DFF" />
+                            app:tint="?attr/colorPrimary" />
 
                         <TextView
                             android:layout_width="0dp"
@@ -272,7 +368,7 @@
                             android:layout_marginStart="12dp"
                             android:layout_weight="1"
                             android:text="Cài đặt ngân sách"
-                            android:textColor="#1E1B2E"
+                            android:textColor="@color/spendly_text"
                             android:textSize="14sp"
                             android:textStyle="bold" />
 
@@ -281,7 +377,207 @@
                             android:layout_height="18dp"
                             android:contentDescription="Chevron"
                             android:src="@drawable/ic_chevron_right"
-                            app:tint="#7A7889" />
+                            app:tint="@color/spendly_muted" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginHorizontal="12dp"
+                        android:background="@color/spendly_border" />
+
+                    <LinearLayout
+                        android:id="@+id/btnRegretJournal"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="12dp">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_book"
+                            app:tint="?attr/colorPrimary" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:text="Nhật ký hối tiếc"
+                            android:textColor="@color/spendly_text"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_chevron_right"
+                            app:tint="@color/spendly_muted" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginHorizontal="12dp"
+                        android:background="@color/spendly_border" />
+
+                    <LinearLayout
+                        android:id="@+id/btnExportCsv"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="12dp">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_receipt"
+                            app:tint="?attr/colorPrimary" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:text="Xuất giao dịch ra file CSV"
+                            android:textColor="@color/spendly_text"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_chevron_right"
+                            app:tint="@color/spendly_muted" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginHorizontal="12dp"
+                        android:background="@color/spendly_border" />
+
+                    <LinearLayout
+                        android:id="@+id/btnLoadSample"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="12dp">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_wallet_illustration"
+                            app:tint="?attr/colorPrimary" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:text="Nạp dữ liệu mẫu (3 tháng)"
+                            android:textColor="@color/spendly_text"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_chevron_right"
+                            app:tint="@color/spendly_muted" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginHorizontal="12dp"
+                        android:background="@color/spendly_border" />
+
+                    <LinearLayout
+                        android:id="@+id/btnRemoveSample"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="12dp">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_trending_down"
+                            app:tint="?attr/colorPrimary" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:text="Xóa dữ liệu mẫu"
+                            android:textColor="@color/spendly_text"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_chevron_right"
+                            app:tint="@color/spendly_muted" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginHorizontal="12dp"
+                        android:background="@color/spendly_border" />
+
+                    <LinearLayout
+                        android:id="@+id/btnDeleteData"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="12dp">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_close"
+                            app:tint="@color/spendly_danger" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:text="Xóa toàn bộ dữ liệu giao dịch"
+                            android:textColor="@color/spendly_danger"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_chevron_right"
+                            app:tint="@color/spendly_muted" />
                     </LinearLayout>
 
                 </LinearLayout>
@@ -293,7 +589,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                app:cardBackgroundColor="#FFFFFF"
+                app:cardBackgroundColor="@color/spendly_surface"
                 app:cardCornerRadius="20dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp">

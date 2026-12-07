@@ -11,6 +11,8 @@ import org.json.JSONObject
  */
 interface AccountStore {
     fun loadAccounts(): List<UserAccount>
+
+    /** @return true nếu đã ghi thành công. */
     fun saveAccounts(accounts: List<UserAccount>): Boolean
 
     fun getPersistedSessionId(): String?
