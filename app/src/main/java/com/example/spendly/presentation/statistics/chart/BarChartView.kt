@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.util.AttributeSet
+import android.view.MotionEvent
 import android.view.View
 
 data class BarItem(
@@ -22,6 +23,9 @@ class BarChartView @JvmOverloads constructor(
 ) : View(context, attrs, defStyleAttr) {
 
     private var barItems: List<BarItem> = emptyList()
+
+    /** Cột người dùng vừa chạm; -1 nghĩa là dùng cột được đánh dấu sẵn (kỳ hiện tại). */
+    private var selectedIndex = -1
 
     private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
@@ -47,7 +51,31 @@ class BarChartView @JvmOverloads constructor(
 
     fun setData(items: List<BarItem>) {
         this.barItems = items
+        this.selectedIndex = -1
         invalidate()
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (barItems.isEmpty()) return super.onTouchEvent(event)
+        when (event.action) {
+            MotionEvent.ACTION_DOWN -> return true
+            MotionEvent.ACTION_UP -> {
+                val slot = (width - 40f) / barItems.size
+                val index = ((event.x - 20f) / slot).toInt()
+                if (index in barItems.indices) {
+                    selectedIndex = index
+                    invalidate()
+                    performClick()
+                }
+                return true
+            }
+        }
+        return super.onTouchEvent(event)
+    }
+
+    override fun performClick(): Boolean {
+        super.performClick()
+        return true
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -72,21 +100,28 @@ class BarChartView @JvmOverloads constructor(
             val left = centerX - barWidth / 2f
             val right = centerX + barWidth / 2f
 
-            val barHeightRatio = (item.value / maxVal).coerceIn(0.15f, 1.0f)
-            val barTop = topPadding + chartHeight * (1f - barHeightRatio)
+            val highlighted = if (selectedIndex >= 0) index == selectedIndex else item.isHighlighted
+
+            // Giá trị 0 chỉ vẽ vạch mỏng làm đường nền; còn lại tối thiểu 8% chiều cao để cột nhỏ vẫn thấy được.
             val barBottom = topPadding + chartHeight
+            val barTop = if (item.value <= 0f) {
+                barBottom - 6f
+            } else {
+                val ratio = (item.value / maxVal).coerceIn(0.08f, 1.0f)
+                topPadding + chartHeight * (1f - ratio)
+            }
 
             val rect = RectF(left, barTop, right, barBottom)
-            barPaint.color = if (item.isHighlighted) Color.parseColor("#7C4DFF") else Color.parseColor("#D1C7FB")
+            barPaint.color = if (highlighted) Color.parseColor("#7C4DFF") else Color.parseColor("#D1C7FB")
             canvas.drawRoundRect(rect, 16f, 16f, barPaint)
 
             // Draw label
-            labelPaint.color = if (item.isHighlighted) Color.parseColor("#7C4DFF") else Color.parseColor("#7A768F")
-            labelPaint.isFakeBoldText = item.isHighlighted
+            labelPaint.color = if (highlighted) Color.parseColor("#7C4DFF") else Color.parseColor("#7A768F")
+            labelPaint.isFakeBoldText = highlighted
             canvas.drawText(item.label, centerX, height - 8f, labelPaint)
 
             // Draw tooltip if highlighted
-            if (item.isHighlighted && !item.tooltipText.isNullOrEmpty()) {
+            if (highlighted && !item.tooltipText.isNullOrEmpty()) {
                 val text = item.tooltipText
                 val textWidth = tooltipTextPaint.measureText(text)
                 val padding = 16f

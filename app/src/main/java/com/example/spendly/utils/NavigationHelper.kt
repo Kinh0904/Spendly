@@ -37,11 +37,11 @@ object NavigationHelper {
 
         navAdd?.setOnClickListener {
             androidx.appcompat.app.AlertDialog.Builder(rootView.context)
-                .setTitle("Thêm khoản chi")
+                .setTitle("Thêm giao dịch")
                 .setItems(arrayOf("Nhập thủ công", "Ghi bằng giọng nói", "Quét hóa đơn")) { _, which ->
                     val host = rootView.context as? MainActivity ?: return@setItems
                     when (which) {
-                        0 -> host.navigateToFragment(ExpenseEntryFragment())
+                        0 -> host.navigateToFragment(ExpenseEntryFragment.newAdd(currentDestination))
                         1 -> host.navigateToFragment(VoiceExpenseFragment())
                         else -> host.navigateToFragment(ReceiptFragment())
                     }
@@ -59,6 +59,18 @@ object NavigationHelper {
                 (rootView.context as? MainActivity)?.navigateToFragment(SettingsFragment())
             }
         }
+    }
+
+    /** Chuyển tới một màn hình chính (dùng khi cần quay về từ form, không có back stack). */
+    fun navigateTo(host: MainActivity, destination: Destination) {
+        host.navigateToFragment(
+            when (destination) {
+                Destination.HOME -> HomeFragment()
+                Destination.HISTORY -> HistoryFragment()
+                Destination.STATISTICS -> StatisticsFragment()
+                Destination.SETTINGS -> SettingsFragment()
+            },
+        )
     }
 
     enum class Destination {

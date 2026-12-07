@@ -53,5 +53,13 @@
             android:textColor="#7A768F"
             android:textSize="12sp" />
 
+        <TextView
+            android:id="@+id/tvBudgetHint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="#A9A4BD"
+            android:textSize="11sp" />
+
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

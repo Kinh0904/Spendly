@@ -33,6 +33,35 @@
                 android:id="@+id/view_home_header"
                 layout="@layout/view_home_header" />
 
+            <!-- Cảnh báo hạn mức / nhắc đánh giá khoản chi (ẩn khi không có) -->
+            <TextView
+                android:id="@+id/tvHomeLimitAlert"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_banner_warn"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="12dp"
+                android:textColor="#B3261E"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tvHomeReviewPrompt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_banner_info"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="12dp"
+                android:textColor="#4A2DB5"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
             <!-- 2. Monthly Spending Card -->
             <include
                 android:id="@+id/view_monthly_spending_card"
