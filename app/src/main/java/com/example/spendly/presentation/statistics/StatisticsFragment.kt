@@ -1,6 +1,5 @@
 package com.example.spendly.presentation.statistics
 
-import com.example.spendly.utils.ThemeColors
 import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -116,10 +115,10 @@ class StatisticsFragment : Fragment() {
             binding.budgetCard.tvBudgetHint.text = state.budgetHint
             binding.budgetCard.tvBudgetHint.visibility = if (state.budgetHint.isEmpty()) View.GONE else View.VISIBLE
             binding.budgetCard.progressBudget.setIndicatorColor(
-                if (state.budgetOver) ThemeColors.danger(requireContext()) else ThemeColors.primary(requireContext()),
+                Color.parseColor(if (state.budgetOver) "#E35D6A" else "#7C4DFF"),
             )
             binding.budgetCard.tvBudgetRemaining.setTextColor(
-                if (state.budgetOver) ThemeColors.danger(requireContext()) else ThemeColors.muted(requireContext()),
+                Color.parseColor(if (state.budgetOver) "#E35D6A" else "#7A768F"),
             )
             lastMonthlyBudget = state.monthlyBudget
         }
@@ -131,12 +130,12 @@ class StatisticsFragment : Fragment() {
     private fun renderTrend(trend: Trend) {
         val card = binding.comparisonCard
         val color = when (trend) {
-            Trend.DOWN -> ThemeColors.success(requireContext())
-            Trend.UP -> ThemeColors.danger(requireContext())
-            else -> ThemeColors.muted(requireContext())
+            Trend.DOWN -> "#00B894"
+            Trend.UP -> "#E35D6A"
+            else -> "#7A768F"
         }
-        card.tvComparisonPercent.setTextColor(color)
-        card.ivComparisonIcon.imageTintList = ColorStateList.valueOf(color)
+        card.tvComparisonPercent.setTextColor(Color.parseColor(color))
+        card.ivComparisonIcon.imageTintList = ColorStateList.valueOf(Color.parseColor(color))
         card.ivComparisonIcon.scaleY = if (trend == Trend.UP) -1f else 1f
         card.ivComparisonIcon.visibility = if (trend == Trend.UNKNOWN || trend == Trend.SAME) View.INVISIBLE else View.VISIBLE
     }
@@ -212,13 +211,13 @@ class StatisticsFragment : Fragment() {
 
     private fun highlightSelectorPill(textView: TextView) {
         textView.setBackgroundResource(R.drawable.bg_statistics_pill_active)
-        textView.setTextColor(ThemeColors.text(requireContext()))
+        textView.setTextColor(Color.parseColor("#27243A"))
         textView.setTypeface(null, android.graphics.Typeface.BOLD)
     }
 
     private fun resetSelectorPill(textView: TextView) {
         textView.background = null
-        textView.setTextColor(ThemeColors.muted(requireContext()))
+        textView.setTextColor(Color.parseColor("#7A768F"))
         textView.setTypeface(null, android.graphics.Typeface.NORMAL)
     }
 

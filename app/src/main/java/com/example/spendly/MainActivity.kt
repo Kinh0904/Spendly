@@ -1,8 +1,6 @@
 package com.example.spendly
 
 import android.os.Bundle
-import android.view.View
-import androidx.appcompat.widget.TooltipCompat
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -10,7 +8,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import com.example.spendly.data.auth.AuthRepository
-import com.example.spendly.presentation.assistant.AssistantFragment
 import com.example.spendly.presentation.auth.login.LoginFragment
 import com.example.spendly.presentation.auth.register.RegisterFragment
 import com.example.spendly.presentation.history.HistoryFragment
@@ -24,10 +21,8 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         ThemeManager.initTheme(this)
-        ThemeManager.applyAccent(this) // màu nhấn đã chọn, phải áp dụng trước khi dựng giao diện
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
-        setupAssistantBubble()
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -43,27 +38,6 @@ class MainActivity : AppCompatActivity() {
             // Tiến trình bị hệ thống thu hồi: phiên không lưu sẽ mất, không để lộ màn hình bên trong.
             navigateToFragment(LoginFragment())
         }
-    }
-
-    /** Bong bóng chat AI nổi trên các tab chính; chạm để mở trợ lý. Ẩn ở màn hình đăng nhập và các màn hình phụ. */
-    private fun setupAssistantBubble() {
-        val bubble = findViewById<View>(R.id.fab_assistant)
-        TooltipCompat.setTooltipText(bubble, getString(R.string.assistant_bubble_hint))
-        bubble.setOnClickListener { navigateToFragment(AssistantFragment()) }
-        supportFragmentManager.registerFragmentLifecycleCallbacks(object : FragmentManager.FragmentLifecycleCallbacks() {
-            override fun onFragmentResumed(fm: FragmentManager, f: Fragment) {
-                val show = f is HomeFragment || f is HistoryFragment || f is StatisticsFragment || f is SettingsFragment
-                if (show && bubble.visibility != View.VISIBLE) {
-                    bubble.alpha = 0f
-                    bubble.scaleX = 0.6f
-                    bubble.scaleY = 0.6f
-                    bubble.visibility = View.VISIBLE
-                    bubble.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(180).start()
-                } else if (!show) {
-                    bubble.visibility = View.GONE
-                }
-            }
-        }, false)
     }
 
     private fun isAuthScreenShowing(): Boolean {
