@@ -9,6 +9,13 @@ import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
 
+data class BarItem(
+    val label: String,
+    val value: Float,
+    val isHighlighted: Boolean = false,
+    val tooltipText: String? = null,
+)
+
 class BarChartView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,

@@ -79,6 +79,10 @@
 
             <!-- Category 1: Ăn uống -->
             <LinearLayout
+                android:id="@+id/catFood"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center_horizontal"
@@ -105,6 +109,10 @@
 
             <!-- Category 2: Mua sắm -->
             <LinearLayout
+                android:id="@+id/catShopping"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
@@ -132,6 +140,10 @@
 
             <!-- Category 3: Đi lại -->
             <LinearLayout
+                android:id="@+id/catTransport"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
@@ -159,6 +171,10 @@
 
             <!-- Category 4: Khác -->
             <LinearLayout
+                android:id="@+id/catOther"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
