@@ -27,8 +27,6 @@ import com.example.spendly.presentation.transaction.TransactionUi
 import java.time.LocalDate
 import com.example.spendly.utils.NavigationHelper
 import com.example.spendly.MainActivity
-import com.example.spendly.presentation.assistant.AssistantFragment
-import com.example.spendly.presentation.category.CategoryFragment
 import com.example.spendly.presentation.review.ExpenseReviewFragment
 import com.example.spendly.presentation.transaction.add.BudgetFragment
 import com.example.spendly.presentation.receipt.ReceiptFragment
@@ -65,8 +63,25 @@ class HomeFragment : Fragment() {
         }
         binding.viewUtilitiesSection.cardBudget.setOnClickListener { (activity as? MainActivity)?.navigateToFragment(BudgetFragment()) }
         binding.viewUtilitiesSection.cardScanNotification.setOnClickListener { (activity as? MainActivity)?.navigateToFragment(ReceiptFragment()) }
-        binding.viewUtilitiesSection.cardExpenseReport.setOnClickListener { (activity as? MainActivity)?.navigateToFragment(AssistantFragment()) }
-        binding.viewUtilitiesSection.cardSettingsUtility.setOnClickListener { (activity as? MainActivity)?.navigateToFragment(CategoryFragment()) }
+        binding.viewUtilitiesSection.cardExpenseReport.setOnClickListener { (activity as? MainActivity)?.let { NavigationHelper.navigateTo(it, NavigationHelper.Destination.STATISTICS) } }
+        binding.viewUtilitiesSection.cardSettingsUtility.setOnClickListener { (activity as? MainActivity)?.let { NavigationHelper.navigateTo(it, NavigationHelper.Destination.SETTINGS) } }
+
+        // Tìm kiếm → Lịch sử (có ô tìm); ảnh hồ sơ → Cài đặt.
+        binding.viewHomeHeader.btnHeaderSearch.setOnClickListener { (activity as? MainActivity)?.let { NavigationHelper.navigateTo(it, NavigationHelper.Destination.HISTORY) } }
+        binding.viewHomeHeader.btnHeaderProfile.setOnClickListener { (activity as? MainActivity)?.let { NavigationHelper.navigateTo(it, NavigationHelper.Destination.SETTINGS) } }
+
+        // Lối tắt danh mục: mở form thêm chi tiêu với danh mục đã chọn sẵn.
+        val shortcuts = mapOf(
+            binding.viewQuickaddSection.catFood to "food",
+            binding.viewQuickaddSection.catShopping to "shopping",
+            binding.viewQuickaddSection.catTransport to "transport",
+            binding.viewQuickaddSection.catOther to "other",
+        )
+        for ((tile, id) in shortcuts) tile.setOnClickListener {
+            (activity as? MainActivity)?.navigateToFragment(
+                com.example.spendly.presentation.transaction.add.ExpenseEntryFragment.newAddInCategory(id),
+            )
+        }
     }
 
     /** Điền số liệu thật của người dùng đang đăng nhập vào các thẻ trên Trang chủ. */
