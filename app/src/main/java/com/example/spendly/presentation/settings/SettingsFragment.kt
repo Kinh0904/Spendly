@@ -155,20 +155,6 @@ class SettingsFragment : Fragment() {
         } catch (e: Exception) {
             Toast.makeText(ctx, "Không xuất được tệp, vui lòng thử lại", Toast.LENGTH_LONG).show()
         }
-
-        binding.btnLogout.setOnClickListener { confirmLogout() }
-    }
-
-    private fun confirmLogout() {
-        androidx.appcompat.app.AlertDialog.Builder(requireContext())
-            .setTitle(R.string.spendly_logout_title)
-            .setMessage(R.string.spendly_logout_description)
-            .setNegativeButton(R.string.spendly_stay, null)
-            .setPositiveButton(R.string.spendly_logout) { _, _ ->
-                AuthRepository.getInstance(requireContext()).logout()
-                (activity as? com.example.spendly.MainActivity)?.navigateToFragment(LoginFragment())
-            }
-            .show()
     }
 
     /** Xóa giao dịch, ngân sách, hạn mức và danh mục tự tạo của tài khoản này (không đụng tới tài khoản đăng nhập). */

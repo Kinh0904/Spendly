@@ -127,7 +127,11 @@ class ExpenseEntryFragment : Fragment() {
     private fun applyPrefill() {
         val a = arguments ?: return
         val amount = a.getLong(ARG_PRE_AMOUNT, 0L)
-        if (amount <= 0L) return
+        if (amount <= 0L) {
+            // Chỉ chọn sẵn danh mục (từ lối tắt ở Trang chủ), chưa có số tiền.
+            a.getString(ARG_PRE_CATEGORY)?.let { id -> if (book.byId(id)?.type == type) categoryId = id }
+            return
+        }
         type = TransactionType.fromDb(a.getString(ARG_PRE_TYPE).orEmpty())
         a.getString(ARG_PRE_CATEGORY)?.let { id -> if (book.byId(id)?.type == type) categoryId = id }
         if (book.forType(type).none { it.id == categoryId }) categoryId = book.forType(type).first().id
@@ -348,6 +352,10 @@ class ExpenseEntryFragment : Fragment() {
         /** Form thêm mới; [returnTo] là màn hình quay về sau khi lưu/hủy. */
         fun newAdd(returnTo: NavigationHelper.Destination = NavigationHelper.Destination.HOME) =
             ExpenseEntryFragment().apply { arguments = bundleOf(ARG_RETURN_TO to returnTo.name) }
+
+        /** Form thêm chi tiêu mới với danh mục chọn sẵn (lối tắt danh mục ở Trang chủ). */
+        fun newAddInCategory(categoryId: String, returnTo: NavigationHelper.Destination = NavigationHelper.Destination.HOME) =
+            ExpenseEntryFragment().apply { arguments = bundleOf(ARG_RETURN_TO to returnTo.name, ARG_PRE_CATEGORY to categoryId) }
 
         /** Form thêm mới đã điền sẵn (từ giọng nói / trợ lý); người dùng xem lại rồi mới lưu. */
         fun newAddPrefilled(

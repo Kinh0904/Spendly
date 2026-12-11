@@ -35,27 +35,6 @@ class TransactionRepository private constructor(context: Context) {
         return helper.writableDatabase.insert(TABLE, null, values)
     }
 
-    /** Thêm danh sách giao dịch; trả về số giao dịch đã thêm. */
-    fun addAll(txs: List<Transaction>): Int {
-        if (txs.isEmpty()) return 0
-        val db = helper.writableDatabase
-        db.beginTransaction()
-        var count = 0
-        try {
-            val now = System.currentTimeMillis()
-            for (tx in txs) {
-                val values = toValues(tx).apply { put(COL_CREATED, now) }
-                if (db.insert(TABLE, null, values) != -1L) {
-                    count++
-                }
-            }
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
-        }
-        return count
-    }
-
     /** @return true nếu có đúng một dòng của người dùng này được cập nhật. */
     fun update(tx: Transaction): Boolean {
         if (tx.id <= 0L) return false
@@ -87,10 +66,6 @@ class TransactionRepository private constructor(context: Context) {
     /** Xóa toàn bộ giao dịch của người dùng này; trả về số dòng đã xóa. */
     fun deleteAll(userId: String): Int =
         helper.writableDatabase.delete(TABLE, "$COL_USER = ?", arrayOf(userId))
-
-    /** Xóa các giao dịch có ghi chú [note] của người dùng này; trả về số dòng đã xóa. */
-    fun deleteByNote(userId: String, note: String): Int =
-        helper.writableDatabase.delete(TABLE, "$COL_USER = ? AND $COL_NOTE = ?", arrayOf(userId, note))
 
     fun delete(userId: String, id: Long): Boolean =
         helper.writableDatabase.delete(TABLE, "$COL_ID = ? AND $COL_USER = ?", arrayOf(id.toString(), userId)) == 1
