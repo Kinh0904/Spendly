@@ -9,6 +9,7 @@ import android.view.inputmethod.EditorInfo
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.view.ViewCompat
 import androidx.fragment.app.Fragment
 import com.example.spendly.MainActivity
 import com.example.spendly.data.auth.AuthRepository
@@ -30,6 +31,8 @@ import com.example.spendly.presentation.transaction.add.ExpenseEntryFragment
 import com.example.spendly.utils.NavigationHelper
 import com.example.spendly.utils.ThemeColors
 import java.time.LocalDate
+import androidx.core.view.WindowInsetsCompat
+
 
 class AssistantFragment : Fragment() {
 
@@ -66,6 +69,12 @@ class AssistantFragment : Fragment() {
         }
         aiHistory.clear()
         aiHistory.addAll(savedHistory.takeLast(6))
+
+        binding.chatScroll.addOnLayoutChangeListener { _, _, _, _, bottom, _, _, _, oldBottom ->
+            if (bottom < oldBottom) {
+                binding.chatScroll.post { binding.chatScroll.fullScroll(View.FOCUS_DOWN) }
+            }
+        }
 
         binding.navBack.setOnClickListener { parentFragmentManager.popBackStack() }
         listOf(binding.askExpense, binding.askMost, binding.askBudget, binding.askTips).forEach { chip ->

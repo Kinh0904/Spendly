@@ -33,14 +33,17 @@ class MainActivity : AppCompatActivity() {
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            val bottomPadding = maxOf(systemBars.bottom, ime.bottom)
+
             // Cạnh dưới không đệm ở gốc mà đệm cho vùng chứa màn hình; dải dưới thanh cử chỉ được tô
             // bằng nav_inset_bg (cùng màu thanh điều hướng) để thanh liền tới mép màn hình.
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0)
-            findViewById<View>(R.id.fragment_container).setPadding(0, 0, 0, systemBars.bottom)
+            findViewById<View>(R.id.fragment_container).setPadding(0, 0, 0, bottomPadding)
             findViewById<View>(R.id.nav_inset_bg).let { strip ->
                 strip.layoutParams = strip.layoutParams.also { it.height = systemBars.bottom }
             }
-            findViewById<View>(R.id.fab_assistant).translationY = -systemBars.bottom.toFloat()
+            findViewById<View>(R.id.fab_assistant).translationY = -bottomPadding.toFloat()
             insets
         }
 
