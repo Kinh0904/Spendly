@@ -114,10 +114,21 @@
             android:text="@string/spendly_remember_login"
             android:textAppearance="@style/TextAppearance.Spendly.Body" />
 
+        <TextView
+            android:id="@+id/tvForgot"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="end|center_vertical"
+            android:minHeight="@dimen/spendly_touch_target_min"
+            android:text="@string/forgot_password"
+            android:textAppearance="@style/TextAppearance.Spendly.Label"
+            android:textColor="?attr/colorPrimary" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnLogin"
             style="@style/Widget.Spendly.Auth.Button"
-            android:layout_marginTop="@dimen/spendly_space_16"
+            android:layout_marginTop="@dimen/spendly_space_8"
             android:text="@string/spendly_login" />
 
         <TextView

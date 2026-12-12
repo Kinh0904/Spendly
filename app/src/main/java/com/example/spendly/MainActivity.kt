@@ -10,7 +10,9 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import com.example.spendly.data.auth.AuthRepository
+import com.example.spendly.data.recurring.DailyCheckWorker
 import com.example.spendly.presentation.assistant.AssistantFragment
+import com.example.spendly.presentation.auth.ForgotPasswordFragment
 import com.example.spendly.presentation.auth.login.LoginFragment
 import com.example.spendly.presentation.auth.register.RegisterFragment
 import com.example.spendly.presentation.history.HistoryFragment
@@ -37,6 +39,7 @@ class MainActivity : AppCompatActivity() {
 
         // Chưa đăng nhập thì vào màn hình đăng nhập, đã đăng nhập (và chọn "Lưu đăng nhập") thì vào thẳng Trang chủ.
         val loggedIn = AuthRepository.getInstance(this).currentUser() != null
+        DailyCheckWorker.schedule(this) // việc nền mỗi ngày: giao dịch định kỳ + nhắc nhở (KEEP: không tạo trùng)
         if (savedInstanceState == null) {
             navigateToFragment(if (loggedIn) HomeFragment() else LoginFragment())
         } else if (!loggedIn && !isAuthScreenShowing()) {
@@ -68,7 +71,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun isAuthScreenShowing(): Boolean {
         val current = supportFragmentManager.findFragmentById(R.id.fragment_container)
-        return current is LoginFragment || current is RegisterFragment
+        return current is LoginFragment || current is RegisterFragment || current is ForgotPasswordFragment
     }
 
     /**

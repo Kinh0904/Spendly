@@ -1,5 +1,6 @@
 package com.example.spendly.presentation.home
 
+import com.example.spendly.data.recurring.RecurringRunner
 import com.example.spendly.utils.ThemeColors
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -90,6 +91,7 @@ class HomeFragment : Fragment() {
     private fun bindSpendingData() {
         val user = AuthRepository.getInstance(requireContext()).currentUser() ?: return
         val today = LocalDate.now()
+        RecurringRunner.runFor(requireContext(), user.id, today) // tạo các khoản định kỳ đã đến hạn trước khi tính số liệu
         val all = TransactionRepository.getInstance(requireContext()).getAll(user.id)
         book = CategoryRepository.getInstance(requireContext()).load(user.id)
         val month = StatisticsCalculator.compute(all, Period.MONTH, today)

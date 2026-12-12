@@ -1,5 +1,11 @@
 package com.example.spendly.presentation.settings
 
+import com.example.spendly.data.recurring.Notifier
+import com.example.spendly.data.recurring.RecurringStore
+import com.example.spendly.data.recurring.ReminderPrefs
+import android.Manifest
+import android.os.Build
+import androidx.activity.result.contract.ActivityResultContracts
 import com.example.spendly.utils.ThemeColors
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -110,7 +116,43 @@ class SettingsFragment : Fragment() {
         binding.btnAccentOrange.setOnClickListener { ThemeManager.setAccent(requireActivity(), ThemeManager.ACCENT_ORANGE) }
     }
 
+    private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) {
+            ReminderPrefs(requireContext()).enabled = true
+        } else {
+            _binding?.switchReminders?.isChecked = false
+            Toast.makeText(requireContext(), R.string.reminder_permission_denied, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun setupReminderSwitch() {
+        val prefs = ReminderPrefs(requireContext())
+        // Hiện đúng trạng thái thật: đã bật trong app và hệ thống vẫn cho phép thông báo.
+        binding.switchReminders.isChecked = prefs.enabled && Notifier.canNotify(requireContext())
+        binding.switchReminders.setOnCheckedChangeListener { button, checked ->
+            if (!button.isPressed) return@setOnCheckedChangeListener // bỏ qua khi code tự đặt lại trạng thái
+            if (!checked) {
+                prefs.enabled = false
+            } else if (Notifier.canNotify(requireContext())) {
+                prefs.enabled = true
+            } else if (Build.VERSION.SDK_INT >= 33) {
+                notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                button.isChecked = false
+                Toast.makeText(requireContext(), R.string.reminder_permission_denied, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
     private fun setupShortcutListeners() {
+        setupReminderSwitch()
+        binding.btnRecurring.setOnClickListener {
+            (activity as? com.example.spendly.MainActivity)?.navigateToFragment(com.example.spendly.presentation.recurring.RecurringFragment())
+        }
+        binding.btnAccount.setOnClickListener {
+            (activity as? com.example.spendly.MainActivity)?.navigateToFragment(com.example.spendly.presentation.auth.AccountFragment())
+        }
+
         binding.btnCategoryManagement.setOnClickListener {
             (activity as? com.example.spendly.MainActivity)?.navigateToFragment(com.example.spendly.presentation.category.CategoryFragment())
         }
@@ -184,6 +226,7 @@ class SettingsFragment : Fragment() {
                 val user = AuthRepository.getInstance(ctx).currentUser() ?: return@setPositiveButton
                 val n = TransactionRepository.getInstance(ctx).deleteAll(user.id)
                 BudgetStore.getInstance(ctx).clear(user.id)
+                RecurringStore.getInstance(ctx).clear(user.id)
                 CategoryRepository.getInstance(ctx).reset(user.id)
                 Toast.makeText(ctx, "Đã xóa $n giao dịch và đặt lại danh mục", Toast.LENGTH_LONG).show()
             }
