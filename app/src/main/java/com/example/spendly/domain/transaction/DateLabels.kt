@@ -30,6 +30,12 @@ object DateLabels {
         return "$weekday, ${date.dayOfMonth} thg ${date.monthValue}, ${date.year}"
     }
 
+    /** Tên buổi không kèm emoji (giao diện tự gắn icon mặt trời/mặt trăng): "Buổi sáng", "Buổi tối"... */
+    fun daySegmentName(hour: Int): String = daySegment(hour).substringAfter(' ')
+
+    /** Ban ngày (5h-17h) thì dùng icon mặt trời, còn lại mặt trăng. */
+    fun isDaytime(hour: Int): Boolean = hour in 5..17
+
     /** Nhãn buổi trong ngày theo giờ (0-23). */
     fun daySegment(hour: Int): String = when (hour) {
         in 5..10 -> "☀️ Buổi sáng"

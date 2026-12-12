@@ -12,8 +12,13 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import com.example.spendly.MainActivity
 import com.example.spendly.R
+import com.example.spendly.data.auth.AuthError
 import com.example.spendly.data.auth.AuthRepository
-import com.example.spendly.data.auth.AuthResult
+import com.example.spendly.data.remote.RemoteAuthClient
+import com.example.spendly.data.remote.RemoteSessionStore
+import com.example.spendly.data.transaction.BudgetStore
+import com.example.spendly.data.transaction.CategoryRepository
+import com.example.spendly.data.transaction.TransactionRepository
 import com.example.spendly.databinding.FragmentLoginBinding
 import com.example.spendly.domain.auth.AuthValidator
 import com.example.spendly.presentation.auth.ForgotPasswordFragment
@@ -27,6 +32,8 @@ class LoginFragment : Fragment() {
     private val binding get() = _binding!!
 
     private lateinit var authRepository: AuthRepository
+    private lateinit var remoteAuthClient: RemoteAuthClient
+    private var isSubmitting = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -40,6 +47,7 @@ class LoginFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         authRepository = AuthRepository.getInstance(requireContext())
+        remoteAuthClient = RemoteAuthClient(requireContext())
 
         showArguments(savedInstanceState)
 
@@ -68,7 +76,6 @@ class LoginFragment : Fragment() {
         }
     }
 
-    /** Điền sẵn email và hiện thông báo thành công khi vừa đăng ký xong. */
     private fun showArguments(savedInstanceState: Bundle?) {
         val args = arguments ?: return
         if (savedInstanceState == null) {
@@ -82,6 +89,7 @@ class LoginFragment : Fragment() {
     }
 
     private fun attemptLogin() {
+        if (isSubmitting) return
         val identifier = binding.etIdentifier.text?.toString().orEmpty()
         val password = binding.etPassword.text?.toString().orEmpty()
 
@@ -102,12 +110,40 @@ class LoginFragment : Fragment() {
             return
         }
 
-        when (val result = authRepository.login(identifier, password, binding.cbRemember.isChecked)) {
-            is AuthResult.Success -> {
-                hideKeyboard()
-                (activity as? MainActivity)?.navigateToFragment(HomeFragment())
+        isSubmitting = true
+        binding.btnLogin.isEnabled = false
+        val remember = binding.cbRemember.isChecked
+        val appCtx = requireContext().applicationContext
+
+        remoteAuthClient.login(identifier, password) { outcome ->
+            if (_binding == null) return@login
+            isSubmitting = false
+            binding.btnLogin.isEnabled = true
+
+            when (outcome) {
+                is RemoteAuthClient.RemoteAuthOutcome.Success -> {
+                    authRepository.saveRemoteSession(outcome.user, remember)
+                    RemoteSessionStore.saveToken(appCtx, outcome.accessToken)
+                    val appCtx = requireContext().applicationContext
+                    TransactionRepository.getInstance(appCtx).syncOnLogin(outcome.user.id) {
+                        BudgetStore.getInstance(appCtx).syncOnLogin(outcome.user.id) {
+                            CategoryRepository.getInstance(appCtx).syncOnLogin(outcome.user.id) {
+                                if (!isAdded) return@syncOnLogin
+                                hideKeyboard()
+                                (activity as? MainActivity)?.navigateToFragment(HomeFragment())
+                            }
+                        }
+                    }
+                }
+                is RemoteAuthClient.RemoteAuthOutcome.Failure -> {
+                    val msg = if (outcome.error == AuthError.STORAGE_FAILED && !outcome.detailMessage.isNullOrBlank()) {
+                        "Không kết nối được server (${outcome.detailMessage})"
+                    } else {
+                        getString(outcome.error.messageRes())
+                    }
+                    showFormError(msg)
+                }
             }
-            is AuthResult.Failure -> showFormError(getString(result.error.messageRes()))
         }
     }
 
@@ -127,6 +163,7 @@ class LoginFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        if (::remoteAuthClient.isInitialized) remoteAuthClient.shutdown()
         _binding = null
     }
 
@@ -135,12 +172,10 @@ class LoginFragment : Fragment() {
         private const val ARG_JUST_REGISTERED = "arg_just_registered"
         private const val ARG_JUST_RESET = "arg_just_reset"
 
-        /** Mở màn hình đăng nhập sau khi đặt lại mật khẩu, điền sẵn email. */
         fun afterReset(email: String): LoginFragment = LoginFragment().apply {
             arguments = bundleOf(ARG_IDENTIFIER to email, ARG_JUST_RESET to true)
         }
 
-        /** Mở màn hình đăng nhập sau khi đăng ký, điền sẵn email vừa tạo. */
         fun afterRegistration(email: String): LoginFragment = LoginFragment().apply {
             arguments = bundleOf(ARG_IDENTIFIER to email, ARG_JUST_REGISTERED to true)
         }

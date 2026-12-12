@@ -33,7 +33,17 @@ class MainActivity : AppCompatActivity() {
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            val bottomPadding = maxOf(systemBars.bottom, ime.bottom)
+
+            // Cạnh dưới không đệm ở gốc mà đệm cho vùng chứa màn hình; dải dưới thanh cử chỉ được tô
+            // bằng nav_inset_bg (cùng màu thanh điều hướng) để thanh liền tới mép màn hình.
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0)
+            findViewById<View>(R.id.fragment_container).setPadding(0, 0, 0, bottomPadding)
+            findViewById<View>(R.id.nav_inset_bg).let { strip ->
+                strip.layoutParams = strip.layoutParams.also { it.height = systemBars.bottom }
+            }
+            findViewById<View>(R.id.fab_assistant).translationY = -bottomPadding.toFloat()
             insets
         }
 
@@ -51,22 +61,51 @@ class MainActivity : AppCompatActivity() {
     /** Bong bóng chat AI nổi trên các tab chính; chạm để mở trợ lý. Ẩn ở màn hình đăng nhập và các màn hình phụ. */
     private fun setupAssistantBubble() {
         val bubble = findViewById<View>(R.id.fab_assistant)
+        val navStrip = findViewById<View>(R.id.nav_inset_bg)
         TooltipCompat.setTooltipText(bubble, getString(R.string.assistant_bubble_hint))
         bubble.setOnClickListener { navigateToFragment(AssistantFragment()) }
         supportFragmentManager.registerFragmentLifecycleCallbacks(object : FragmentManager.FragmentLifecycleCallbacks() {
             override fun onFragmentResumed(fm: FragmentManager, f: Fragment) {
-                val show = f is HomeFragment || f is HistoryFragment || f is StatisticsFragment || f is SettingsFragment
-                if (show && bubble.visibility != View.VISIBLE) {
-                    bubble.alpha = 0f
-                    bubble.scaleX = 0.6f
-                    bubble.scaleY = 0.6f
-                    bubble.visibility = View.VISIBLE
-                    bubble.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(180).start()
-                } else if (!show) {
+                if (f.id != R.id.fragment_container) return // bỏ qua fragment con (bottom sheet, dialog)
+                navStrip.visibility = if (f.view?.findViewById<View>(R.id.nav_home) != null) View.VISIBLE else View.GONE
+                if (isMainTab(f)) {
+                    showBubble(bubble)
+                } else {
+                    bubble.animate().cancel()
                     bubble.visibility = View.GONE
                 }
             }
         }, false)
+    }
+
+    private fun isMainTab(f: Fragment?): Boolean =
+        f is HomeFragment || f is HistoryFragment || f is StatisticsFragment || f is SettingsFragment
+
+    private fun showBubble(bubble: View) {
+        if (bubble.visibility == View.VISIBLE && bubble.alpha == 1f) return
+        bubble.animate().cancel()
+        if (bubble.visibility != View.VISIBLE) {
+            bubble.alpha = 0f
+            bubble.scaleX = 0.6f
+            bubble.scaleY = 0.6f
+            bubble.visibility = View.VISIBLE
+        }
+        bubble.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(160).start()
+    }
+
+    /**
+     * Gọi từ ScrollView của các tab chính: cuộn xuống thì thu bong bóng AI lại để không che nội dung,
+     * cuộn lên thì hiện lại (xem NavigationHelper.setupBottomToolbar).
+     */
+    fun onContentScrolled(dy: Int) {
+        if (!isMainTab(supportFragmentManager.findFragmentById(R.id.fragment_container))) return
+        val bubble = findViewById<View>(R.id.fab_assistant)
+        when {
+            dy > SCROLL_SLOP && bubble.visibility == View.VISIBLE && bubble.alpha == 1f ->
+                bubble.animate().alpha(0f).scaleX(0.6f).scaleY(0.6f).setDuration(140)
+                    .withEndAction { bubble.visibility = View.GONE }.start()
+            dy < -SCROLL_SLOP -> showBubble(bubble)
+        }
     }
 
     private fun isAuthScreenShowing(): Boolean {
@@ -90,5 +129,9 @@ class MainActivity : AppCompatActivity() {
             .replace(R.id.fragment_container, fragment)
         if (!topLevel) tx.addToBackStack(null)
         tx.commit()
+    }
+
+    private companion object {
+        const val SCROLL_SLOP = 8 // px: bỏ qua rung tay nhỏ
     }
 }

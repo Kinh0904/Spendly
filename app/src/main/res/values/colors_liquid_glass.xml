@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="glass_surface">#B8FFFFFF</color>
+    <color name="glass_surface_strong">#D9FFFFFF</color>
+    <color name="glass_surface_tint">#244CAF50</color>
+    <color name="glass_stroke">#E6FFFFFF</color>
+    <color name="glass_stroke_tint">#554CAF50</color>
+    <color name="glass_glow_primary">#264CAF50</color>
+    <color name="glass_glow_secondary">#1A7C4DFF</color>
+</resources>
