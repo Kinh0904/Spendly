@@ -14,16 +14,24 @@
         android:textColor="@color/spendly_text"
         android:textSize="26sp"
         android:textStyle="bold"
+        android:ellipsize="end"
+        android:maxLines="1"
+        app:layout_constrainedWidth="true"
+        app:layout_constraintEnd_toStartOf="@id/layoutHeaderActions"
+        app:layout_constraintHorizontal_bias="0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <LinearLayout
+    <!-- Ngày + chip buổi: xuống dòng khi hẹp, không đè lên nút tìm kiếm / hồ sơ -->
+    <com.google.android.material.chip.ChipGroup
         android:id="@+id/layoutDateSegment"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
+        android:layout_marginTop="2dp"
+        android:layout_marginEnd="8dp"
+        app:chipSpacingHorizontal="8dp"
+        app:chipSpacingVertical="4dp"
+        app:layout_constraintEnd_toStartOf="@id/layoutHeaderActions"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvGreetingTitle">
 
@@ -39,19 +47,23 @@
             android:id="@+id/tvHeaderDaySegment"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
             android:background="@drawable/bg_pill_green"
             android:backgroundTint="@color/spendly_warning_bg"
+            android:drawableStart="@drawable/ic_sun"
+            android:drawablePadding="4dp"
+            android:drawableTint="@color/spendly_warning"
+            android:gravity="center_vertical"
             android:paddingHorizontal="8dp"
             android:paddingVertical="3dp"
-            android:text="☀️ Buổi sáng"
+            android:text="Buổi sáng"
             android:textColor="@color/spendly_warning"
             android:textSize="11sp"
             android:textStyle="bold" />
-    </LinearLayout>
+    </com.google.android.material.chip.ChipGroup>
 
     <!-- Right Side: Action Icons (Search & Profile) -->
     <LinearLayout
+        android:id="@+id/layoutHeaderActions"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
@@ -84,4 +96,4 @@
             android:src="@drawable/ic_person" />
     </LinearLayout>
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

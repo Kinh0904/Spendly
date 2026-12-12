@@ -8,6 +8,18 @@
     android:background="@color/spendly_bg"
     tools:context=".MainActivity">
 
+    <!-- Nền trắng nằm dưới thanh cử chỉ của hệ thống: chỉ hiện ở màn hình có thanh điều hướng,
+         để thanh điều hướng kéo liền xuống mép màn hình (xem MainActivity). -->
+    <View
+        android:id="@+id/nav_inset_bg"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@color/spendly_surface"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/fragment_container"
         android:layout_width="match_parent"
@@ -17,7 +29,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Bong bóng chat AI: nổi phía trên thanh điều hướng (72dp) -->
+    <!-- Bong bóng chat AI: nổi phía trên thanh điều hướng (72dp); ẩn khi cuộn xuống, hiện lại khi cuộn lên -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab_assistant"
         android:layout_width="wrap_content"
@@ -33,4 +45,4 @@
         app:srcCompat="@drawable/ic_chat_ai"
         app:tint="?attr/colorOnPrimary" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

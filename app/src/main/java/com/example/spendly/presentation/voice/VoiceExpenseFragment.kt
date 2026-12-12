@@ -4,6 +4,8 @@ import android.Manifest
 import android.app.DatePickerDialog
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
@@ -19,6 +21,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.example.spendly.MainActivity
+import com.example.spendly.R
 import com.example.spendly.data.auth.AuthRepository
 import com.example.spendly.data.transaction.CategoryRepository
 import com.example.spendly.databinding.FragmentVoiceExpenseBinding
@@ -31,8 +34,10 @@ import com.example.spendly.domain.transaction.MoneyFormat
 import com.example.spendly.domain.transaction.TransactionType
 import com.example.spendly.domain.transaction.TransactionValidator
 import com.example.spendly.presentation.transaction.TransactionActions
+import com.example.spendly.presentation.transaction.TransactionUi
 import com.example.spendly.presentation.transaction.add.ExpenseEntryFragment
 import com.example.spendly.utils.NavigationHelper
+import com.example.spendly.utils.ThemeColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.time.LocalDate
 
@@ -74,12 +79,13 @@ class VoiceExpenseFragment : Fragment() {
         userId = user.id
         book = CategoryRepository.getInstance(requireContext()).load(userId)
 
-        NavigationHelper.setupBottomToolbar(binding.root, NavigationHelper.Destination.HOME)
         binding.navBack.setOnClickListener { parentFragmentManager.popBackStack() }
         binding.startVoice.setOnClickListener { onStartClicked() }
+        binding.cancelListen.setOnClickListener { cancelListening() }
+        bindExamples()
         binding.parseText.setOnClickListener { onParseTyped() }
         binding.tryAgain.setOnClickListener { showReady() }
-        binding.repeatVoice.setOnClickListener { showReady() }
+        binding.repeatVoice.setOnClickListener { showReady(); onStartClicked() }
         binding.manualEntry.setOnClickListener {
             (activity as? MainActivity)?.navigateToFragment(ExpenseEntryFragment.newAdd(NavigationHelper.Destination.HOME))
         }
@@ -146,8 +152,7 @@ class VoiceExpenseFragment : Fragment() {
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
         }
         listening = true
-        binding.voiceStatus.text = "Đang nghe… hãy nói khoản chi của bạn"
-        binding.startVoice.text = "Dừng"
+        showListeningUi()
         recognizer?.startListening(intent)
     }
 
@@ -155,25 +160,81 @@ class VoiceExpenseFragment : Fragment() {
         recognizer?.stopListening()
     }
 
+    /** Nút Hủy khi đang nghe: bỏ câu đang nói, quay về trạng thái sẵn sàng. */
+    private fun cancelListening() {
+        // Hủy hẳn bộ nhận dạng (lần nghe sau tạo mới) để không còn onError/onResults gọi về sau khi hủy.
+        recognizer?.cancel()
+        recognizer?.destroy()
+        recognizer = null
+        resetListeningUi()
+    }
+
+    /** Đang nghe: hiện vòng sóng + dải âm lượng + câu nghe được + nút Hủy; ẩn câu gợi ý và ô gõ. */
+    private fun showListeningUi() {
+        val b = _binding ?: return
+        b.voiceWave.reset()
+        b.pulseOuter.visibility = View.VISIBLE
+        b.pulseInner.visibility = View.VISIBLE
+        b.voiceWave.visibility = View.VISIBLE
+        b.voiceHeard.text = ""
+        b.voiceHeard.visibility = View.VISIBLE
+        b.voiceStatus.text = getString(R.string.voice_listening)
+        b.cancelListen.visibility = View.VISIBLE
+        b.voiceExamples.visibility = View.GONE
+        b.voiceTypeBox.visibility = View.GONE
+        b.startVoice.contentDescription = getString(R.string.voice_listening)
+    }
+
     private fun resetListeningUi() {
         listening = false
-        _binding?.let {
-            it.startVoice.text = "Bắt đầu ghi"
-            it.voiceStatus.text = "Chạm để nói"
+        val b = _binding ?: return
+        b.pulseOuter.animate().cancel()
+        b.pulseInner.animate().cancel()
+        b.pulseOuter.visibility = View.INVISIBLE
+        b.pulseInner.visibility = View.INVISIBLE
+        b.voiceWave.visibility = View.INVISIBLE
+        b.voiceHeard.visibility = View.GONE
+        b.voiceStatus.text = getString(R.string.voice_tap_to_speak)
+        b.cancelListen.visibility = View.GONE
+        b.voiceExamples.visibility = View.VISIBLE
+        b.voiceTypeBox.visibility = View.VISIBLE
+        b.startVoice.contentDescription = getString(R.string.voice_tap_to_speak)
+    }
+
+    /** Vòng sóng quanh micro và dải cột co giãn theo âm lượng giọng nói. */
+    private fun onLevel(rmsDb: Float) {
+        val b = _binding ?: return
+        b.voiceWave.push(rmsDb)
+        val level = ((rmsDb + 2f) / 12f).coerceIn(0f, 1f)
+        b.pulseInner.animate().scaleX(1f + 0.18f * level).scaleY(1f + 0.18f * level).setDuration(90).start()
+        b.pulseOuter.animate().scaleX(1f + 0.30f * level).scaleY(1f + 0.30f * level).setDuration(140).start()
+    }
+
+    /** Câu gợi ý: chạm để thử phân tích ngay (không cần micro). */
+    private fun bindExamples() {
+        val examples = listOf(
+            binding.example1 to R.string.voice_example_1,
+            binding.example2 to R.string.voice_example_2,
+            binding.example3 to R.string.voice_example_3,
+        )
+        examples.forEach { (chip, res) ->
+            val sentence = getString(res)
+            chip.text = getString(R.string.voice_try_prefix, sentence)
+            chip.setOnClickListener { handleSentences(listOf(sentence)) }
         }
     }
 
     private val listener = object : RecognitionListener {
         override fun onReadyForSpeech(params: Bundle?) = Unit
         override fun onBeginningOfSpeech() = Unit
-        override fun onRmsChanged(rmsdB: Float) = Unit
+        override fun onRmsChanged(rmsdB: Float) = onLevel(rmsdB)
         override fun onBufferReceived(buffer: ByteArray?) = Unit
         override fun onEndOfSpeech() = Unit
         override fun onEvent(eventType: Int, params: Bundle?) = Unit
 
         override fun onPartialResults(partialResults: Bundle?) {
             val text = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull() ?: return
-            _binding?.voiceStatus?.text = "“$text”"
+            _binding?.voiceHeard?.text = text
         }
 
         override fun onResults(results: Bundle?) {
@@ -228,6 +289,7 @@ class VoiceExpenseFragment : Fragment() {
     // -------------------------------------------------------------- hiển thị
 
     private fun showReady() {
+        binding.voiceScreenTitle.setText(R.string.voice_title)
         binding.voiceReady.visibility = View.VISIBLE
         binding.voiceError.visibility = View.GONE
         binding.voiceReview.visibility = View.GONE
@@ -235,6 +297,7 @@ class VoiceExpenseFragment : Fragment() {
 
     private fun showError(title: String, desc: String) {
         _binding ?: return
+        binding.voiceScreenTitle.setText(R.string.voice_title)
         binding.errorTitle.text = title
         binding.errorDesc.text = desc
         binding.voiceReady.visibility = View.GONE
@@ -246,7 +309,7 @@ class VoiceExpenseFragment : Fragment() {
         reviewType = p.type
         reviewCategoryId = p.categoryId?.takeIf { book.byId(it)?.type == p.type }
         reviewDate = p.date
-        binding.transcript.text = "🎙  Câu đã nói: $sentence"
+        binding.transcript.text = sentence
         binding.reviewAmount.setText(MoneyFormat.group(p.amount))
         binding.reviewTitle.setText(p.title.orEmpty())
         renderCategory()
@@ -259,20 +322,45 @@ class VoiceExpenseFragment : Fragment() {
         if (reviewCategoryId == null) warnings += "Chưa đoán được danh mục, hãy chọn một danh mục."
         binding.reviewWarning.text = warnings.joinToString("\n")
         binding.reviewWarning.visibility = if (warnings.isEmpty()) View.GONE else View.VISIBLE
+        renderConfidence(p.confidence)
 
         binding.voiceReady.visibility = View.GONE
         binding.voiceError.visibility = View.GONE
         binding.voiceReview.visibility = View.VISIBLE
+        binding.voiceScreenTitle.setText(R.string.voice_confirm_title)
     }
 
     private fun renderCategory() {
-        val name = reviewCategoryId?.let { book.byId(it)?.name } ?: "chạm để chọn"
-        val kind = if (reviewType == TransactionType.INCOME) "Khoản thu" else "Khoản chi"
-        binding.reviewCategory.text = "$kind · Danh mục: $name  ›"
+        val cat = reviewCategoryId?.let { book.byId(it) }
+        val icon = binding.reviewCategoryIcon
+        if (cat == null) {
+            binding.reviewCategoryName.text = getString(R.string.voice_pick_category)
+            icon.visibility = View.GONE
+            return
+        }
+        val kind = if (reviewType == TransactionType.INCOME) "Thu" else "Chi"
+        binding.reviewCategoryName.text = "${cat.name} · $kind"
+        icon.visibility = View.VISIBLE
+        icon.setImageResource(TransactionUi.iconRes(cat.id))
+        icon.imageTintList = ColorStateList.valueOf(Color.parseColor(cat.colorHex))
+        icon.backgroundTintList = ColorStateList.valueOf(TransactionUi.softColor(cat.colorHex))
     }
 
     private fun renderDate() {
-        binding.reviewDate.text = "Ngày: ${DateLabels.relative(reviewDate, today)} (${DateLabels.full(reviewDate)})  ›"
+        binding.reviewDateValue.text = "${DateLabels.relative(reviewDate, today)} (${DateLabels.full(reviewDate)})"
+    }
+
+    /** Dòng "Độ chắc chắn": xanh khi cao, vàng khi trung bình, đỏ khi thấp. */
+    private fun renderConfidence(confidence: Confidence) {
+        val ctx = requireContext()
+        val (text, color) = when (confidence) {
+            Confidence.HIGH -> R.string.voice_confidence_high to ThemeColors.success(ctx)
+            Confidence.MEDIUM -> R.string.voice_confidence_medium to ThemeColors.warning(ctx)
+            Confidence.LOW -> R.string.voice_confidence_low to ThemeColors.danger(ctx)
+        }
+        binding.reviewConfidence.text = getString(text)
+        binding.reviewConfidence.setTextColor(color)
+        binding.reviewConfidence.compoundDrawablesRelative[0]?.mutate()?.setTint(color)
     }
 
     private fun pickCategory() {
@@ -333,6 +421,10 @@ class VoiceExpenseFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        _binding?.let {
+            it.pulseOuter.animate().cancel()
+            it.pulseInner.animate().cancel()
+        }
         recognizer?.destroy()
         recognizer = null
         listening = false

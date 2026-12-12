@@ -160,4 +160,15 @@ class HeaderLabelsTest {
         assertEquals("🌙 Buổi tối", DateLabels.daySegment(18))
         assertEquals("🌙 Buổi tối", DateLabels.daySegment(23))
     }
+
+    @Test fun daySegmentNameHasNoEmoji() {
+        assertEquals("Buổi sáng", DateLabels.daySegmentName(7))
+        assertEquals("Buổi trưa", DateLabels.daySegmentName(12))
+        assertEquals("Buổi chiều", DateLabels.daySegmentName(15))
+        assertEquals("Buổi tối", DateLabels.daySegmentName(21))
+        assertEquals(true, DateLabels.isDaytime(5))
+        assertEquals(true, DateLabels.isDaytime(17))
+        assertEquals(false, DateLabels.isDaytime(18))
+        assertEquals(false, DateLabels.isDaytime(4))
+    }
 }
