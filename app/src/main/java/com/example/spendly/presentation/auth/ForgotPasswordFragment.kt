@@ -8,19 +8,19 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import com.example.spendly.MainActivity
 import com.example.spendly.R
-import com.example.spendly.data.auth.AuthRepository
-import com.example.spendly.data.auth.AuthResult
+import com.example.spendly.data.auth.AuthError
+import com.example.spendly.data.remote.RemoteAuthClient
 import com.example.spendly.databinding.FragmentForgotPasswordBinding
 import com.example.spendly.domain.auth.AuthValidator
 import com.example.spendly.presentation.auth.login.LoginFragment
 
-/** Đặt lại mật khẩu khi quên: xác minh bằng email + số điện thoại (hoặc họ tên) đã đăng ký. */
 class ForgotPasswordFragment : Fragment() {
 
     private var _binding: FragmentForgotPasswordBinding? = null
     private val binding get() = _binding!!
 
-    private lateinit var repo: AuthRepository
+    private lateinit var remoteAuthClient: RemoteAuthClient
+    private var isSubmitting = false
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentForgotPasswordBinding.inflate(inflater, container, false)
@@ -29,7 +29,7 @@ class ForgotPasswordFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        repo = AuthRepository.getInstance(requireContext())
+        remoteAuthClient = RemoteAuthClient(requireContext())
 
         binding.btnBack.setOnClickListener { parentFragmentManager.popBackStack() }
         binding.btnSubmit.setOnClickListener { submit() }
@@ -49,6 +49,7 @@ class ForgotPasswordFragment : Fragment() {
     }
 
     private fun submit() {
+        if (isSubmitting) return
         val email = binding.etEmail.text?.toString().orEmpty()
         val proof = binding.etProof.text?.toString().orEmpty()
         val password = binding.etNewPassword.text?.toString().orEmpty()
@@ -65,18 +66,33 @@ class ForgotPasswordFragment : Fragment() {
         binding.tilConfirm.error = confirmError?.let { getString(it.messageRes()) }
         if (emailError != null || proofMissing || passwordError != null || confirmError != null) return
 
-        when (val result = repo.resetPassword(email, proof, password)) {
-            is AuthResult.Success ->
-                (activity as? MainActivity)?.navigateToFragment(LoginFragment.afterReset(result.user.email))
-            is AuthResult.Failure -> {
-                binding.tvFormError.text = getString(result.error.messageRes())
-                binding.tvFormError.visibility = View.VISIBLE
+        isSubmitting = true
+        binding.btnSubmit.isEnabled = false
+
+        remoteAuthClient.resetPassword(email, proof, password) { outcome ->
+            if (_binding == null) return@resetPassword
+            isSubmitting = false
+            binding.btnSubmit.isEnabled = true
+
+            when (outcome) {
+                is RemoteAuthClient.RemoteAuthOutcome.Success ->
+                    (activity as? MainActivity)?.navigateToFragment(LoginFragment.afterReset(outcome.user.email))
+                is RemoteAuthClient.RemoteAuthOutcome.Failure -> {
+                    binding.tvFormError.text =
+                        if (outcome.error == AuthError.STORAGE_FAILED && !outcome.detailMessage.isNullOrBlank()) {
+                            "Không kết nối được server (${outcome.detailMessage})"
+                        } else {
+                            getString(outcome.error.messageRes())
+                        }
+                    binding.tvFormError.visibility = View.VISIBLE
+                }
             }
         }
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
+        if (::remoteAuthClient.isInitialized) remoteAuthClient.shutdown()
         _binding = null
     }
 }

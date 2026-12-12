@@ -12,8 +12,7 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import com.example.spendly.MainActivity
 import com.example.spendly.data.auth.AuthError
-import com.example.spendly.data.auth.AuthRepository
-import com.example.spendly.data.auth.AuthResult
+import com.example.spendly.data.remote.RemoteAuthClient
 import com.example.spendly.databinding.FragmentRegisterBinding
 import com.example.spendly.domain.auth.AuthValidator
 import com.example.spendly.presentation.auth.login.LoginFragment
@@ -25,7 +24,8 @@ class RegisterFragment : Fragment() {
     private var _binding: FragmentRegisterBinding? = null
     private val binding get() = _binding!!
 
-    private lateinit var authRepository: AuthRepository
+    private lateinit var remoteAuthClient: RemoteAuthClient
+    private var isSubmitting = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -38,9 +38,8 @@ class RegisterFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        authRepository = AuthRepository.getInstance(requireContext())
+        remoteAuthClient = RemoteAuthClient(requireContext())
 
-        // Back hệ thống và nút ← đều quay về màn hình đăng nhập.
         requireActivity().onBackPressedDispatcher.addCallback(
             viewLifecycleOwner,
             object : OnBackPressedCallback(true) {
@@ -50,7 +49,6 @@ class RegisterFragment : Fragment() {
         binding.btnBack.setOnClickListener { goToLogin() }
         binding.tvGoLogin.setOnClickListener { goToLogin() }
 
-        // Xóa lỗi của từng ô ngay khi người dùng sửa lại.
         clearErrorOnEdit(binding.tilFullName, binding.etFullName)
         clearErrorOnEdit(binding.tilEmail, binding.etEmail)
         clearErrorOnEdit(binding.tilPhone, binding.etPhone)
@@ -76,6 +74,7 @@ class RegisterFragment : Fragment() {
     }
 
     private fun attemptRegister() {
+        if (isSubmitting) return
         val fullName = binding.etFullName.text?.toString().orEmpty()
         val email = binding.etEmail.text?.toString().orEmpty()
         val phone = binding.etPhone.text?.toString().orEmpty()
@@ -84,7 +83,6 @@ class RegisterFragment : Fragment() {
 
         binding.tvFormError.visibility = View.GONE
 
-        // Kiểm tra từng ô theo thứ tự trên màn hình, đưa con trỏ về ô lỗi đầu tiên.
         val checks = listOf(
             Triple(binding.tilFullName, binding.etFullName, AuthValidator.validateName(fullName)),
             Triple(binding.tilEmail, binding.etEmail, AuthValidator.validateEmail(email)),
@@ -104,19 +102,33 @@ class RegisterFragment : Fragment() {
             return
         }
 
-        when (val result = authRepository.register(fullName, email, phone, password)) {
-            is AuthResult.Success -> {
-                hideKeyboard()
-                (activity as? MainActivity)?.navigateToFragment(
-                    LoginFragment.afterRegistration(result.user.email),
-                )
+        isSubmitting = true
+        binding.btnRegister.isEnabled = false
+
+        remoteAuthClient.register(fullName, email, phone, password) { outcome ->
+            if (_binding == null) return@register
+            isSubmitting = false
+            binding.btnRegister.isEnabled = true
+
+            when (outcome) {
+                is RemoteAuthClient.RemoteAuthOutcome.Success -> {
+                    hideKeyboard()
+                    (activity as? MainActivity)?.navigateToFragment(
+                        LoginFragment.afterRegistration(outcome.user.email),
+                    )
+                }
+                is RemoteAuthClient.RemoteAuthOutcome.Failure ->
+                    showRegistrationFailure(outcome.error, outcome.detailMessage)
             }
-            is AuthResult.Failure -> showRegistrationFailure(result.error)
         }
     }
 
-    private fun showRegistrationFailure(error: AuthError) {
-        val message = getString(error.messageRes())
+    private fun showRegistrationFailure(error: AuthError, detail: String?) {
+        val message = if (error == AuthError.STORAGE_FAILED && !detail.isNullOrBlank()) {
+            "Không kết nối được server ($detail)"
+        } else {
+            getString(error.messageRes())
+        }
         when (error) {
             AuthError.EMAIL_TAKEN -> {
                 binding.tilEmail.error = message
@@ -145,6 +157,7 @@ class RegisterFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        if (::remoteAuthClient.isInitialized) remoteAuthClient.shutdown()
         _binding = null
     }
 }
