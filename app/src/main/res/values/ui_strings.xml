@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bottom sheet chọn cách thêm giao dịch -->
+    <string name="add_sheet_title">Thêm giao dịch</string>
+    <string name="add_sheet_subtitle">Chọn cách ghi nhanh nhất với bạn</string>
+    <string name="add_sheet_manual">Nhập thủ công</string>
+    <string name="add_sheet_manual_desc">Tự điền số tiền, danh mục và ngày</string>
+    <string name="add_sheet_voice">Ghi bằng giọng nói</string>
+    <string name="add_sheet_voice_desc">Nói \"cà phê 30k\", app tự điền giúp bạn</string>
+    <string name="add_sheet_receipt">Quét hóa đơn</string>
+    <string name="add_sheet_receipt_desc">Chụp hóa đơn để đọc số tiền và ngày</string>
+
+    <!-- Ghi bằng giọng nói -->
+    <string name="voice_title">Ghi bằng giọng nói</string>
+    <string name="voice_headline">Nói để ghi chi tiêu</string>
+    <string name="voice_tap_to_speak">Chạm để nói</string>
+    <string name="voice_listening">Đang nghe…</string>
+    <string name="voice_cancel">Hủy</string>
+    <string name="voice_example_1">cà phê 30k</string>
+    <string name="voice_example_2">ăn sáng bốn lăm nghìn</string>
+    <string name="voice_example_3">một củ tiền trọ</string>
+    <string name="voice_try_prefix">Thử: %1$s</string>
+    <string name="voice_guide">Xem hướng dẫn và ví dụ</string>
+    <string name="voice_type_label">Hoặc gõ câu như khi nói</string>
+    <string name="voice_type_hint">vd: trưa nay ăn bún bò 45k</string>
+    <string name="voice_parse">Phân tích</string>
+    <string name="voice_try_again">Thử lại</string>
+    <string name="voice_manual">Nhập tay</string>
+    <string name="voice_confirm_title">Xác nhận khoản chi</string>
+    <string name="voice_said">Câu đã nói</string>
+    <string name="voice_field_name">Tên</string>
+    <string name="voice_field_name_hint">Tên khoản</string>
+    <string name="voice_field_category">Danh mục</string>
+    <string name="voice_field_date">Ngày</string>
+    <string name="voice_say_again">Nói lại</string>
+    <string name="voice_save">Lưu</string>
+    <string name="voice_confidence_high">Độ chắc chắn: cao</string>
+    <string name="voice_confidence_medium">Độ chắc chắn: trung bình — kiểm tra lại số tiền</string>
+    <string name="voice_confidence_low">Độ chắc chắn: thấp — cần kiểm tra</string>
+    <string name="voice_pick_category">Chạm để chọn</string>
+</resources>

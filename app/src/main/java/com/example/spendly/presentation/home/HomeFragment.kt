@@ -34,6 +34,8 @@ import com.example.spendly.presentation.review.ExpenseReviewFragment
 import com.example.spendly.presentation.transaction.add.BudgetFragment
 import com.example.spendly.presentation.receipt.ReceiptFragment
 import com.example.spendly.presentation.voice.VoiceExpenseFragment
+import com.example.spendly.presentation.transaction.add.AddTransactionSheet
+import androidx.core.graphics.ColorUtils
 
 class HomeFragment : Fragment() {
 
@@ -59,10 +61,7 @@ class HomeFragment : Fragment() {
         bindSpendingData()
         binding.viewQuickaddSection.btnQuickAddMic.setOnClickListener { (activity as? MainActivity)?.navigateToFragment(VoiceExpenseFragment()) }
         binding.viewQuickaddSection.btnQuickAddPlus.setOnClickListener {
-            androidx.appcompat.app.AlertDialog.Builder(requireContext()).setTitle("Thêm giao dịch")
-                .setItems(arrayOf("Nhập thủ công", "Ghi bằng giọng nói", "Quét hóa đơn")) { _, which ->
-                    (activity as? MainActivity)?.navigateToFragment(when(which) { 0 -> com.example.spendly.presentation.transaction.add.ExpenseEntryFragment.newAdd(NavigationHelper.Destination.HOME); 1 -> VoiceExpenseFragment(); else -> ReceiptFragment() })
-                }.show()
+            (activity as? MainActivity)?.let { AddTransactionSheet.show(it, NavigationHelper.Destination.HOME) }
         }
         binding.viewUtilitiesSection.cardBudget.setOnClickListener { (activity as? MainActivity)?.navigateToFragment(BudgetFragment()) }
         binding.viewUtilitiesSection.cardScanNotification.setOnClickListener { (activity as? MainActivity)?.navigateToFragment(ReceiptFragment()) }
@@ -133,7 +132,11 @@ class HomeFragment : Fragment() {
     private fun bindHeaderDate(today: LocalDate) {
         val header = binding.viewHomeHeader
         header.tvHeaderDate.text = DateLabels.headerDate(today)
-        header.tvHeaderDaySegment.text = DateLabels.daySegment(java.time.LocalTime.now().hour)
+        val hour = java.time.LocalTime.now().hour
+        header.tvHeaderDaySegment.text = DateLabels.daySegmentName(hour)
+        header.tvHeaderDaySegment.setCompoundDrawablesRelativeWithIntrinsicBounds(
+            if (DateLabels.isDaytime(hour)) R.drawable.ic_sun else R.drawable.ic_moon, 0, 0, 0,
+        )
     }
 
     /** Thẻ "Chi hôm nay": tổng và tối đa 3 khoản chi mới nhất trong ngày. */
@@ -168,7 +171,7 @@ class HomeFragment : Fragment() {
         } else {
             val first = over.first()
             val more = if (over.size > 1) " (và ${over.size - 1} danh mục khác)" else ""
-            alert.text = "⚠️ ${first.category.name} đã vượt hạn mức ${MoneyFormat.vnd(first.overBy)}$more"
+            alert.text = "${first.category.name} đã vượt hạn mức ${MoneyFormat.vnd(first.overBy)}$more"
             alert.visibility = View.VISIBLE
             alert.setOnClickListener { (activity as? MainActivity)?.navigateToFragment(BudgetFragment()) }
         }
@@ -179,7 +182,7 @@ class HomeFragment : Fragment() {
             prompt.visibility = View.GONE
         } else {
             val tx = pending.first()
-            prompt.text = "💭 Khoản \"${tx.title}\" (${MoneyFormat.vnd(tx.amount)}) có đáng không? Chạm để đánh giá" +
+            prompt.text = "Khoản \"${tx.title}\" (${MoneyFormat.vnd(tx.amount)}) có đáng không? Chạm để đánh giá" +
                 if (pending.size > 1) " · còn ${pending.size - 1} khoản khác" else ""
             prompt.visibility = View.VISIBLE
             prompt.setOnClickListener {
@@ -209,19 +212,29 @@ class HomeFragment : Fragment() {
         }
     }
 
-    /** 6 cột nhỏ T.. là tổng chi 6 tháng gần nhất; cột cuối (tháng này) tô đậm. */
+    /**
+     * 6 cột nhỏ T.. là tổng chi 6 tháng gần nhất; cột cuối (tháng này) tô đậm.
+     * Cột tháng trước dùng màu nhấn pha trong suốt: thẻ nền đã là colorPrimaryContainer,
+     * nếu tô cột bằng đúng màu đó thì cột "biến mất" (lỗi cũ: chỉ thấy 1 cột).
+     */
     private fun bindMonthBars(container: android.widget.LinearLayout, all: List<Transaction>, today: LocalDate) {
+        val ctx = requireContext()
         val totals = StatisticsCalculator.lastMonthsTotals(all, today, 6)
         val max = totals.maxOf { it.second }.coerceAtLeast(1L)
         val density = resources.displayMetrics.density
+        val primary = ThemeColors.primary(ctx)
+        val past = ColorUtils.setAlphaComponent(primary, 70)
         totals.forEachIndexed { i, (ym, total) ->
             val col = container.getChildAt(i) as? android.view.ViewGroup ?: return@forEachIndexed
             val bar = col.getChildAt(0)
             val label = col.getChildAt(1) as? android.widget.TextView
-            val heightDp = 4 + 36f * total / max
+            val current = i == totals.lastIndex
+            val heightDp = 6 + 34f * total / max
             bar.layoutParams = bar.layoutParams.also { it.height = (heightDp * density).toInt() }
-            bar.backgroundTintList = ColorStateList.valueOf(if (i == totals.lastIndex) ThemeColors.primary(requireContext()) else ThemeColors.container(requireContext()))
+            bar.backgroundTintList = ColorStateList.valueOf(if (current) primary else past)
             label?.text = "T${ym.monthValue}"
+            label?.setTextColor(if (current) primary else ThemeColors.muted(ctx))
+            label?.setTypeface(null, if (current) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
         }
     }
 

@@ -2,7 +2,10 @@ package com.example.spendly.utils
 
 import android.graphics.Typeface
 import android.view.View
+import android.view.ViewGroup
+import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.widget.NestedScrollView
 import com.example.spendly.MainActivity
 import com.example.spendly.R
 import com.example.spendly.presentation.history.HistoryFragment
@@ -12,9 +15,7 @@ import com.example.spendly.presentation.statistics.StatisticsFragment
 import com.example.spendly.presentation.category.CategoryFragment
 import com.example.spendly.presentation.transaction.add.BudgetFragment
 import com.example.spendly.presentation.assistant.AssistantFragment
-import com.example.spendly.presentation.receipt.ReceiptFragment
-import com.example.spendly.presentation.transaction.add.ExpenseEntryFragment
-import com.example.spendly.presentation.voice.VoiceExpenseFragment
+import com.example.spendly.presentation.transaction.add.AddTransactionSheet
 
 object NavigationHelper {
 
@@ -44,16 +45,13 @@ object NavigationHelper {
         }
 
         navAdd?.setOnClickListener {
-            androidx.appcompat.app.AlertDialog.Builder(rootView.context)
-                .setTitle("Thêm giao dịch")
-                .setItems(arrayOf("Nhập thủ công", "Ghi bằng giọng nói", "Quét hóa đơn")) { _, which ->
-                    val host = rootView.context as? MainActivity ?: return@setItems
-                    when (which) {
-                        0 -> host.navigateToFragment(ExpenseEntryFragment.newAdd(currentDestination))
-                        1 -> host.navigateToFragment(VoiceExpenseFragment())
-                        else -> host.navigateToFragment(ReceiptFragment())
-                    }
-                }.show()
+            val host = rootView.context as? MainActivity ?: return@setOnClickListener
+            AddTransactionSheet.show(host, currentDestination)
+        }
+
+        // Cuộn nội dung xuống thì thu bong bóng AI lại để không che dòng cuối; cuộn lên thì hiện lại.
+        findScrollView(rootView)?.setOnScrollChangeListener { _, _, scrollY, _, oldScrollY ->
+            (rootView.context as? MainActivity)?.onContentScrolled(scrollY - oldScrollY)
         }
 
         navStatistics?.setOnClickListener {
@@ -67,6 +65,15 @@ object NavigationHelper {
                 (rootView.context as? MainActivity)?.navigateToFragment(SettingsFragment())
             }
         }
+    }
+
+    /** ScrollView/NestedScrollView đầu tiên trong màn hình (tìm theo chiều sâu). */
+    private fun findScrollView(view: View): View? {
+        if (view is ScrollView || view is NestedScrollView) return view
+        if (view is ViewGroup) {
+            for (i in 0 until view.childCount) findScrollView(view.getChildAt(i))?.let { return it }
+        }
+        return null
     }
 
     private fun markSelected(item: View?, selected: Boolean) {

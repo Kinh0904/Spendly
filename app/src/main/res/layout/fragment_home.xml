@@ -57,7 +57,11 @@
                 android:layout_marginTop="12dp"
                 android:background="@drawable/bg_banner_warn"
                 android:clickable="true"
+                android:drawableStart="@drawable/ic_warning"
+                android:drawablePadding="10dp"
+                android:drawableTint="@color/spendly_danger"
                 android:focusable="true"
+                android:gravity="center_vertical"
                 android:padding="12dp"
                 android:textColor="@color/spendly_danger"
                 android:textSize="13sp"
@@ -71,7 +75,11 @@
                 android:layout_marginTop="8dp"
                 android:background="@drawable/bg_banner_info"
                 android:clickable="true"
+                android:drawableStart="@drawable/ic_rate_review"
+                android:drawablePadding="10dp"
+                android:drawableTint="?attr/colorPrimary"
                 android:focusable="true"
+                android:gravity="center_vertical"
                 android:padding="12dp"
                 android:textColor="?attr/colorOnPrimaryContainer"
                 android:textSize="13sp"
@@ -131,4 +139,4 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>
