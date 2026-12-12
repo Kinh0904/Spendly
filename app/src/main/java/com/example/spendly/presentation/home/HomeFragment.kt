@@ -1,5 +1,7 @@
 package com.example.spendly.presentation.home
 
+import com.example.spendly.data.recurring.RecurringRunner
+import com.example.spendly.utils.ThemeColors
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
@@ -26,6 +28,7 @@ import com.example.spendly.domain.transaction.TransactionType
 import com.example.spendly.presentation.transaction.TransactionUi
 import java.time.LocalDate
 import com.example.spendly.utils.NavigationHelper
+import com.example.spendly.utils.SampleDataLoader
 import com.example.spendly.MainActivity
 import com.example.spendly.presentation.review.ExpenseReviewFragment
 import com.example.spendly.presentation.transaction.add.BudgetFragment
@@ -88,6 +91,7 @@ class HomeFragment : Fragment() {
     private fun bindSpendingData() {
         val user = AuthRepository.getInstance(requireContext()).currentUser() ?: return
         val today = LocalDate.now()
+        RecurringRunner.runFor(requireContext(), user.id, today) // tạo các khoản định kỳ đã đến hạn trước khi tính số liệu
         val all = TransactionRepository.getInstance(requireContext()).getAll(user.id)
         book = CategoryRepository.getInstance(requireContext()).load(user.id)
         val month = StatisticsCalculator.compute(all, Period.MONTH, today)
@@ -109,6 +113,21 @@ class HomeFragment : Fragment() {
         bindRecent(all, today)
         bindCategories(month.categories, month.total)
         bindAlerts(user.id, all, today)
+        bindSampleBanner(user.id, all)
+    }
+
+    /** Tài khoản trống thì hiện banner nạp dữ liệu mẫu; nạp xong vẽ lại Trang chủ. */
+    private fun bindSampleBanner(userId: String, all: List<Transaction>) {
+        val banner = binding.tvHomeSampleBanner
+        if (all.isNotEmpty()) {
+            banner.visibility = View.GONE
+            return
+        }
+        banner.visibility = View.VISIBLE
+        banner.setOnClickListener {
+            SampleDataLoader.load(requireContext(), userId)
+            bindSpendingData()
+        }
     }
 
     private fun bindHeaderDate(today: LocalDate) {
@@ -173,19 +192,19 @@ class HomeFragment : Fragment() {
         when {
             percent == null -> {
                 view.text = getString(R.string.home_no_comparison)
-                view.setTextColor(Color.parseColor("#7A7889"))
+                view.setTextColor(ThemeColors.muted(requireContext()))
             }
             percent > 0 -> {
                 view.text = "↑ $percent%$suffix"
-                view.setTextColor(Color.parseColor(TransactionUi.EXPENSE_COLOR)) // chi nhiều hơn: màu cảnh báo
+                view.setTextColor(ThemeColors.danger(requireContext())) // chi nhiều hơn: màu cảnh báo
             }
             percent < 0 -> {
                 view.text = "↓ ${-percent}%$suffix"
-                view.setTextColor(Color.parseColor(TransactionUi.INCOME_COLOR)) // chi ít hơn: màu tốt
+                view.setTextColor(ThemeColors.success(requireContext())) // chi ít hơn: màu tốt
             }
             else -> {
                 view.text = "→ 0%$suffix"
-                view.setTextColor(Color.parseColor("#7A7889"))
+                view.setTextColor(ThemeColors.muted(requireContext()))
             }
         }
     }
@@ -201,7 +220,7 @@ class HomeFragment : Fragment() {
             val label = col.getChildAt(1) as? android.widget.TextView
             val heightDp = 4 + 36f * total / max
             bar.layoutParams = bar.layoutParams.also { it.height = (heightDp * density).toInt() }
-            bar.backgroundTintList = ColorStateList.valueOf(Color.parseColor(if (i == totals.lastIndex) "#7C4DFF" else "#D1C7FB"))
+            bar.backgroundTintList = ColorStateList.valueOf(if (i == totals.lastIndex) ThemeColors.primary(requireContext()) else ThemeColors.container(requireContext()))
             label?.text = "T${ym.monthValue}"
         }
     }
@@ -220,7 +239,7 @@ class HomeFragment : Fragment() {
             row.tvHomeRowTitle.text = tx.title
             row.tvHomeRowSub.text = DateLabels.relative(tx.date, today)
             row.tvHomeRowTrailing.text = MoneyFormat.signed(tx.amount, tx.type)
-            row.tvHomeRowTrailing.setTextColor(TransactionUi.amountColor(tx.type))
+            row.tvHomeRowTrailing.setTextColor(TransactionUi.amountColor(requireContext(), tx.type))
             card.layoutRecentItems.addView(row.root)
         }
     }
@@ -239,7 +258,7 @@ class HomeFragment : Fragment() {
             row.tvHomeRowTitle.text = cat.name
             row.tvHomeRowSub.text = MoneyFormat.vnd(share.amount)
             row.tvHomeRowTrailing.text = "${share.percent}%"
-            row.tvHomeRowTrailing.setTextColor(Color.parseColor("#7A7889"))
+            row.tvHomeRowTrailing.setTextColor(ThemeColors.muted(requireContext()))
             card.layoutCategoryItems.addView(row.root)
         }
     }

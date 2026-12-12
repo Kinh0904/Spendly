@@ -3,6 +3,11 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Android 13+: hỏi người dùng khi bật nhắc nhở -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Quét hóa đơn chụp bằng ứng dụng camera của máy; máy không có camera vẫn cài được (dùng Thư viện) -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <!-- Android 11+: cần khai báo để SpeechRecognizer.isRecognitionAvailable() thấy dịch vụ nhận giọng nói -->
     <queries>
@@ -30,6 +35,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Cho ứng dụng camera ghi ảnh hóa đơn vào thư mục tạm của Spendly (xem res/xml/file_paths.xml) -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 
 </manifest>

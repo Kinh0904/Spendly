@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Quên mật khẩu -->
+    <string name="forgot_title">Đặt lại mật khẩu</string>
+    <string name="forgot_description">Spendly lưu dữ liệu trên máy nên không gửi được email hay SMS. Hãy xác minh bằng thông tin bạn đã dùng khi đăng ký.</string>
+    <string name="forgot_proof_label_phone">Số điện thoại đã đăng ký</string>
+    <string name="forgot_proof_label_name">Họ tên đầy đủ (nếu tài khoản chưa có số điện thoại)</string>
+    <string name="forgot_proof_hint">Số điện thoại hoặc họ tên</string>
+    <string name="forgot_new_password">Mật khẩu mới</string>
+    <string name="forgot_submit">Đặt lại mật khẩu</string>
+    <string name="forgot_success">Đã đặt lại mật khẩu. Hãy đăng nhập bằng mật khẩu mới.</string>
+
+    <!-- Tài khoản -->
+    <string name="account_title">Tài khoản</string>
+    <string name="account_profile_section">Thông tin cá nhân</string>
+    <string name="account_save_profile">Lưu thông tin</string>
+    <string name="account_profile_saved">Đã lưu thông tin tài khoản</string>
+    <string name="account_password_section">Đổi mật khẩu</string>
+    <string name="account_current_password">Mật khẩu hiện tại</string>
+    <string name="account_new_password">Mật khẩu mới</string>
+    <string name="account_change_password">Đổi mật khẩu</string>
+    <string name="account_password_changed">Đã đổi mật khẩu</string>
+    <string name="account_settings_row">Tài khoản và mật khẩu</string>
+
+    <string name="account_error_wrong_password">Mật khẩu hiện tại không đúng</string>
+    <string name="account_error_recovery">Thông tin xác minh không khớp với tài khoản này</string>
+
+    <!-- Giao dịch định kỳ và nhắc nhở -->
+    <string name="recurring_title">Giao dịch định kỳ</string>
+    <string name="recurring_settings_row">Giao dịch định kỳ</string>
+    <string name="recurring_empty">Chưa có khoản định kỳ nào.\nThêm tiền nhà, internet, lương... để Spendly tự ghi mỗi tháng.</string>
+    <string name="recurring_add">Thêm khoản định kỳ</string>
+    <string name="reminder_row_title">Nhắc nhở</string>
+    <string name="reminder_row_description">Nhắc đánh giá khoản chi và cảnh báo sắp vượt hạn mức</string>
+    <string name="reminder_permission_denied">Cần cho phép thông báo của Spendly trong Cài đặt của máy để nhận nhắc nhở.</string>
+    <string name="reminder_channel_name">Nhắc nhở chi tiêu</string>
+    <string name="reminder_channel_description">Nhắc đánh giá khoản chi và cảnh báo hạn mức</string>
+
+    <!-- Quét hóa đơn -->
+    <string name="receipt_caption">Chụp hoặc chọn ảnh hóa đơn, Spendly sẽ đọc số tiền, ngày và tên cửa hàng.\nẢnh được xử lý ngay trên máy và không được lưu lại.</string>
+    <string name="receipt_mode_auto">Chụp và đọc</string>
+    <string name="receipt_reading">Đang đọc hóa đơn…</string>
+</resources>

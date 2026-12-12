@@ -1,5 +1,6 @@
 package com.example.spendly.presentation.review
 
+import com.example.spendly.utils.ThemeColors
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
@@ -75,7 +76,7 @@ class RegretJournalFragment : Fragment() {
             val reasons = if (tx.reasonList.isEmpty()) "" else " · ${tx.reasonList.joinToString(", ")}"
             row.tvHomeRowSub.text = DateLabels.relative(tx.date, today) + reasons
             row.tvHomeRowTrailing.text = MoneyFormat.signed(tx.amount, tx.type)
-            row.tvHomeRowTrailing.setTextColor(TransactionUi.amountColor(tx.type))
+            row.tvHomeRowTrailing.setTextColor(TransactionUi.amountColor(row.root.context, tx.type))
             row.root.setOnClickListener {
                 (activity as? MainActivity)?.navigateToFragment(ExpenseEntryFragment.newEdit(tx.id))
             }

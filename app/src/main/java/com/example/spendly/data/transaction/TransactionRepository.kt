@@ -35,6 +35,24 @@ class TransactionRepository private constructor(context: Context) {
         return helper.writableDatabase.insert(TABLE, null, values)
     }
 
+    /** Thêm nhiều giao dịch trong một transaction SQLite (nhanh hơn nhiều so với thêm từng dòng); trả về số dòng đã thêm. */
+    fun addAll(list: List<Transaction>): Int {
+        val db = helper.writableDatabase
+        var n = 0
+        db.beginTransaction()
+        try {
+            val now = System.currentTimeMillis()
+            for (tx in list) {
+                val values = toValues(tx).apply { put(COL_CREATED, now) }
+                if (db.insert(TABLE, null, values) != -1L) n++
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        return n
+    }
+
     /** @return true nếu có đúng một dòng của người dùng này được cập nhật. */
     fun update(tx: Transaction): Boolean {
         if (tx.id <= 0L) return false
@@ -66,6 +84,10 @@ class TransactionRepository private constructor(context: Context) {
     /** Xóa toàn bộ giao dịch của người dùng này; trả về số dòng đã xóa. */
     fun deleteAll(userId: String): Int =
         helper.writableDatabase.delete(TABLE, "$COL_USER = ?", arrayOf(userId))
+
+    /** Xóa các giao dịch có ghi chú đúng bằng [note] (dùng cho dữ liệu mẫu); trả về số dòng đã xóa. */
+    fun deleteByNote(userId: String, note: String): Int =
+        helper.writableDatabase.delete(TABLE, "$COL_USER = ? AND $COL_NOTE = ?", arrayOf(userId, note))
 
     fun delete(userId: String, id: Long): Boolean =
         helper.writableDatabase.delete(TABLE, "$COL_ID = ? AND $COL_USER = ?", arrayOf(id.toString(), userId)) == 1

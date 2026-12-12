@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/spendly_bg"
+    tools:context=".presentation.auth.AccountFragment">
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toTopOf="@id/view_toolbar"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/spendly_space_24"
+            android:paddingVertical="@dimen/spendly_space_16">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/navBack"
+                    android:layout_width="@dimen/spendly_touch_target_min"
+                    android:layout_height="@dimen/spendly_touch_target_min"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/auth_back"
+                    android:gravity="center"
+                    android:text="←"
+                    android:textColor="?attr/colorPrimary"
+                    android:textSize="24sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spendly_space_8"
+                    android:text="@string/account_title"
+                    android:textAppearance="@style/TextAppearance.Spendly.Heading" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spendly_space_16"
+                android:text="@string/account_profile_section"
+                android:textAppearance="@style/TextAppearance.Spendly.Subtitle" />
+
+            <TextView
+                android:id="@+id/tvProfileMessage"
+                style="@style/Widget.Spendly.Auth.Banner"
+                android:background="@drawable/bg_spendly_notice_success"
+                android:text="@string/account_profile_saved"
+                android:textColor="@color/spendly_success" />
+
+            <TextView
+                android:id="@+id/tvProfileError"
+                style="@style/Widget.Spendly.Auth.Banner"
+                android:background="@drawable/bg_spendly_notice_error"
+                android:textColor="@color/spendly_danger" />
+
+            <TextView
+                style="@style/Widget.Spendly.Auth.Label"
+                android:text="@string/spendly_full_name" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilFullName"
+                style="@style/Widget.Spendly.Auth.Input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etFullName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autofillHints="name"
+                    android:imeOptions="actionNext"
+                    android:inputType="textPersonName|textCapWords"
+                    android:maxLength="60"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.Spendly.Auth.Field" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/Widget.Spendly.Auth.Label"
+                android:text="@string/spendly_email" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilEmail"
+                style="@style/Widget.Spendly.Auth.Input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etEmail"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autofillHints="emailAddress"
+                    android:imeOptions="actionNext"
+                    android:inputType="textEmailAddress"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.Spendly.Auth.Field" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/Widget.Spendly.Auth.Label"
+                android:text="@string/spendly_phone" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilPhone"
+                style="@style/Widget.Spendly.Auth.Input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etPhone"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autofillHints="phone"
+                    android:imeOptions="actionDone"
+                    android:inputType="phone"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.Spendly.Auth.Field" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSaveProfile"
+                style="@style/Widget.Spendly.Auth.Button"
+                android:layout_marginTop="@dimen/spendly_space_16"
+                android:text="@string/account_save_profile" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spendly_space_32"
+                android:text="@string/account_password_section"
+                android:textAppearance="@style/TextAppearance.Spendly.Subtitle" />
+
+            <TextView
+                android:id="@+id/tvPasswordMessage"
+                style="@style/Widget.Spendly.Auth.Banner"
+                android:background="@drawable/bg_spendly_notice_success"
+                android:text="@string/account_password_changed"
+                android:textColor="@color/spendly_success" />
+
+            <TextView
+                style="@style/Widget.Spendly.Auth.Label"
+                android:text="@string/account_current_password" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilCurrent"
+                style="@style/Widget.Spendly.Auth.Input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:endIconMode="password_toggle"
+                app:endIconTint="@color/spendly_muted">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etCurrent"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autofillHints="password"
+                    android:imeOptions="actionNext"
+                    android:inputType="textPassword"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.Spendly.Auth.Field" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/Widget.Spendly.Auth.Label"
+                android:text="@string/account_new_password" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilNew"
+                style="@style/Widget.Spendly.Auth.Input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:endIconMode="password_toggle"
+                app:endIconTint="@color/spendly_muted">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etNew"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autofillHints="newPassword"
+                    android:imeOptions="actionNext"
+                    android:inputType="textPassword"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.Spendly.Auth.Field" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/Widget.Spendly.Auth.Label"
+                android:text="@string/spendly_confirm_password" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilConfirm"
+                style="@style/Widget.Spendly.Auth.Input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:endIconMode="password_toggle"
+                app:endIconTint="@color/spendly_muted">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etConfirm"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autofillHints="newPassword"
+                    android:imeOptions="actionDone"
+                    android:inputType="textPassword"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.Spendly.Auth.Field" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnChangePassword"
+                style="@style/Widget.Spendly.Auth.Button"
+                android:layout_marginTop="@dimen/spendly_space_16"
+                android:layout_marginBottom="@dimen/spendly_space_24"
+                android:text="@string/account_change_password" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <include
+        android:id="@+id/view_toolbar"
+        layout="@layout/view_toolbar"
+        android:layout_width="0dp"
+        android:layout_height="72dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+</androidx.constraintlayout.widget.ConstraintLayout>

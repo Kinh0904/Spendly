@@ -1,5 +1,6 @@
 package com.example.spendly.presentation.transaction.add
 
+import com.example.spendly.utils.ThemeColors
 import android.app.DatePickerDialog
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -179,11 +180,11 @@ class ExpenseEntryFragment : Fragment() {
     private fun styleToggle(tv: TextView, active: Boolean) {
         if (active) {
             tv.setBackgroundResource(R.drawable.bg_statistics_pill_active)
-            tv.setTextColor(Color.parseColor("#27243A"))
+            tv.setTextColor(ThemeColors.text(requireContext()))
             tv.setTypeface(null, Typeface.BOLD)
         } else {
             tv.background = null
-            tv.setTextColor(Color.parseColor("#7A768F"))
+            tv.setTextColor(ThemeColors.muted(requireContext()))
             tv.setTypeface(null, Typeface.NORMAL)
         }
     }
