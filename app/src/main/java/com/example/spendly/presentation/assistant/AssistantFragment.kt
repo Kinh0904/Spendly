@@ -1,6 +1,5 @@
 package com.example.spendly.presentation.assistant
 
-import com.example.spendly.utils.ThemeColors
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -13,6 +12,7 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import com.example.spendly.MainActivity
 import com.example.spendly.data.auth.AuthRepository
+import com.example.spendly.data.remote.AiChatHistoryStore
 import com.example.spendly.data.remote.ReportAiClient
 import com.example.spendly.data.transaction.BudgetStore
 import com.example.spendly.data.transaction.CategoryRepository
@@ -52,11 +52,20 @@ class AssistantFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        val user = AuthRepository.getInstance(requireContext()).currentUser() ?: return
+        val ctx = requireContext()
+        val user = AuthRepository.getInstance(ctx).currentUser() ?: return
         userId = user.id
         userDisplayName = user.displayName.ifBlank { user.fullName }
-        book = CategoryRepository.getInstance(requireContext()).load(userId)
-        reportAiClient = ReportAiClient(requireContext())
+        book = CategoryRepository.getInstance(ctx).load(userId)
+        reportAiClient = ReportAiClient(ctx)
+
+        // Khôi phục lịch sử chat đã lưu theo từng tài khoản
+        val savedHistory = AiChatHistoryStore.load(ctx, userId)
+        savedHistory.forEach { item ->
+            addBubble(item.content, mine = item.role == "user")
+        }
+        aiHistory.clear()
+        aiHistory.addAll(savedHistory.takeLast(6))
 
         binding.navBack.setOnClickListener { parentFragmentManager.popBackStack() }
         listOf(binding.askExpense, binding.askMost, binding.askBudget, binding.askTips).forEach { chip ->
@@ -95,10 +104,12 @@ class AssistantFragment : Fragment() {
         )
         val offlineReply = AssistantEngine.reply(text, context)
         addBubble(text, mine = true)
+        AiChatHistoryStore.append(ctx, userId, "user", text)
 
         // Nếu là câu nhập khoản chi (có số tiền -> tạo bản nháp), xử lý ngay tại chỗ không cần gọi AI.
         if (offlineReply.draft != null) {
             addBubble(offlineReply.text, mine = false)
+            AiChatHistoryStore.append(ctx, userId, "assistant", offlineReply.text)
             draft = offlineReply.draft
             showDraft()
             return
@@ -117,7 +128,6 @@ class AssistantFragment : Fragment() {
                 title = tx.title,
                 dateIso = tx.date.toString(),
                 worthLabel = tx.worth?.name.orEmpty(),
-               // worthReason = tx.worthReason.orEmpty(),
             )
         }
         val limitRecords = categoryLimits.mapNotNull { (catId, limit) ->
@@ -134,6 +144,7 @@ class AssistantFragment : Fragment() {
         isWaitingAi = true
         binding.sendMessage.isEnabled = false
         val loadingBubble = addBubble("Đang phân tích dữ liệu chi tiêu...", mine = false)
+        val appCtx = ctx.applicationContext
 
         reportAiClient.askReport(
             userId = userId,
@@ -142,21 +153,28 @@ class AssistantFragment : Fragment() {
             history = aiHistory,
             callback = object : ReportAiClient.Callback {
                 override fun onSuccess(answer: String) {
+                    AiChatHistoryStore.append(appCtx, userId, "assistant", answer)
                     if (_binding == null) return
                     isWaitingAi = false
                     binding.sendMessage.isEnabled = true
                     loadingBubble.text = answer
                     aiHistory.add(ReportAiClient.ChatHistoryItem("user", text))
                     aiHistory.add(ReportAiClient.ChatHistoryItem("assistant", answer))
+                    if (aiHistory.size > 6) {
+                        val trimmed = aiHistory.takeLast(6)
+                        aiHistory.clear()
+                        aiHistory.addAll(trimmed)
+                    }
                     binding.chatScroll.post { binding.chatScroll.fullScroll(View.FOCUS_DOWN) }
                 }
 
                 override fun onError(message: String) {
+                    AiChatHistoryStore.append(appCtx, userId, "assistant", offlineReply.text)
                     if (_binding == null) return
                     isWaitingAi = false
                     binding.sendMessage.isEnabled = true
                     // Mất mạng hoặc server tắt -> tự lùi về trợ lý quy tắc offline
-                    loadingBubble.text = "${offlineReply.text}\n\n(Đang dùng chế độ offline do chưa kết nối được AI)"
+                    loadingBubble.text = "${offlineReply.text}\n\n(Đang dùng chế độ offline: $message)"
                     binding.chatScroll.post { binding.chatScroll.fullScroll(View.FOCUS_DOWN) }
                 }
             },
@@ -182,7 +200,9 @@ class AssistantFragment : Fragment() {
         }
         draft = null
         showDraft()
-        addBubble("Đã lưu ${MoneyFormat.vnd(saved.amount)} vào lịch sử của bạn.", mine = false)
+        val msg = "Đã lưu ${MoneyFormat.vnd(saved.amount)} vào lịch sử của bạn."
+        addBubble(msg, mine = false)
+        AiChatHistoryStore.append(requireContext(), userId, "assistant", msg)
     }
 
     private fun editDraft() {
@@ -199,7 +219,6 @@ class AssistantFragment : Fragment() {
             val c = requireContext()
             setTextColor(if (mine) ThemeColors.onPrimary(c) else ThemeColors.text(c))
             setPadding(dp(14), dp(11), dp(14), dp(11))
-            // Bong bóng bo tròn; góc phía người nói vuông lại như tin nhắn chat.
             val r = dp(18).toFloat(); val small = dp(4).toFloat()
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(if (mine) ThemeColors.primary(c) else ThemeColors.surface(c))

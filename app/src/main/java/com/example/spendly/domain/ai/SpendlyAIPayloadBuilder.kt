@@ -109,17 +109,20 @@ object SpendlyAIPayloadBuilder {
         val weekdayAvgPerTx = if (weekdayTx.isNotEmpty()) weekdayTx.sumOf { it.first.amount } / weekdayTx.size else 0L
 
         // Khoản chi hối tiếc trong tháng
-        val regretTx = currentExpenses.filter { it.first.worthLabel.equals("Hối tiếc", ignoreCase = true) }
+        val regretTx = currentExpenses.filter {
+            it.first.worthLabel.equals("REGRET", ignoreCase=true) ||
+            it.first.worthLabel.equals("Hối tiếc", ignoreCase = true)
+        }
         val regretTotal = regretTx.sumOf { it.first.amount }
         val regretReasons = regretTx.mapNotNull { it.first.worthReason.takeIf { r -> r.isNotBlank() } }.distinct()
 
         // 15 giao dịch gần nhất để AI trích dẫn cụ thể khi được hỏi
-        val recent15Json = JSONArray()
+        val recent30Json = JSONArray()
         parsedTx
             .sortedWith(compareByDescending<Pair<TxRecord, LocalDate>> { it.second }.thenByDescending { it.first.id })
-            .take(15)
+            .take(30)
             .forEach { (tx, _) ->
-                recent15Json.put(JSONObject().apply {
+                recent30Json.put(JSONObject().apply {
                     put("ngay", tx.dateIso)
                     put("loai", if (tx.isIncome) "Thu" else "Chi")
                     put("danh_muc", tx.categoryName)
@@ -155,7 +158,7 @@ object SpendlyAIPayloadBuilder {
                 put("tong_tien_hoi_tiec_thang_nay", regretTotal)
                 put("ly_do_hoi_tiec_thuong_gap", JSONArray(regretReasons))
             })
-            put("giao_dich_gan_nhat", recent15Json)
+            put("giao_dich_gan_nhat", recent30Json)
         }
     }
 }
