@@ -16,6 +16,7 @@ import com.example.spendly.data.auth.AuthRepository
 import com.example.spendly.data.auth.AuthResult
 import com.example.spendly.databinding.FragmentLoginBinding
 import com.example.spendly.domain.auth.AuthValidator
+import com.example.spendly.presentation.auth.ForgotPasswordFragment
 import com.example.spendly.presentation.auth.messageRes
 import com.example.spendly.presentation.auth.register.RegisterFragment
 import com.example.spendly.presentation.home.HomeFragment
@@ -59,6 +60,9 @@ class LoginFragment : Fragment() {
             }
         }
         binding.btnLogin.setOnClickListener { attemptLogin() }
+        binding.tvForgot.setOnClickListener {
+            (activity as? MainActivity)?.navigateToFragment(ForgotPasswordFragment())
+        }
         binding.tvGoRegister.setOnClickListener {
             (activity as? MainActivity)?.navigateToFragment(RegisterFragment())
         }
@@ -69,7 +73,8 @@ class LoginFragment : Fragment() {
         val args = arguments ?: return
         if (savedInstanceState == null) {
             args.getString(ARG_IDENTIFIER)?.let { binding.etIdentifier.setText(it) }
-            if (args.getBoolean(ARG_JUST_REGISTERED)) {
+            if (args.getBoolean(ARG_JUST_REGISTERED) || args.getBoolean(ARG_JUST_RESET)) {
+                if (args.getBoolean(ARG_JUST_RESET)) binding.tvNotice.setText(R.string.forgot_success)
                 binding.tvNotice.visibility = View.VISIBLE
                 binding.etPassword.requestFocus()
             }
@@ -128,6 +133,12 @@ class LoginFragment : Fragment() {
     companion object {
         private const val ARG_IDENTIFIER = "arg_identifier"
         private const val ARG_JUST_REGISTERED = "arg_just_registered"
+        private const val ARG_JUST_RESET = "arg_just_reset"
+
+        /** Mở màn hình đăng nhập sau khi đặt lại mật khẩu, điền sẵn email. */
+        fun afterReset(email: String): LoginFragment = LoginFragment().apply {
+            arguments = bundleOf(ARG_IDENTIFIER to email, ARG_JUST_RESET to true)
+        }
 
         /** Mở màn hình đăng nhập sau khi đăng ký, điền sẵn email vừa tạo. */
         fun afterRegistration(email: String): LoginFragment = LoginFragment().apply {

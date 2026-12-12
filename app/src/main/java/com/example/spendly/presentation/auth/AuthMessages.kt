@@ -27,6 +27,8 @@ fun AuthError.messageRes(): Int = when (this) {
     AuthError.EMAIL_TAKEN -> R.string.auth_error_email_taken
     AuthError.PHONE_TAKEN -> R.string.auth_error_phone_taken
     AuthError.INVALID_CREDENTIALS -> R.string.auth_error_credentials
+    AuthError.WRONG_PASSWORD -> R.string.account_error_wrong_password
+    AuthError.RECOVERY_MISMATCH -> R.string.account_error_recovery
     AuthError.INVALID_INPUT,
     AuthError.STORAGE_FAILED -> R.string.auth_error_generic
 }

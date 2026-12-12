@@ -11,7 +11,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Chào bạn!"
-        android:textColor="#1E1B2E"
+        android:textColor="@color/spendly_text"
         android:textSize="26sp"
         android:textStyle="bold"
         app:layout_constraintStart_toStartOf="parent"
@@ -32,7 +32,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Thứ Ba, 12 thg 3, 2024"
-            android:textColor="#7A7889"
+            android:textColor="@color/spendly_muted"
             android:textSize="13sp" />
 
         <TextView
@@ -41,11 +41,11 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:background="@drawable/bg_pill_green"
-            android:backgroundTint="#FFF8E7"
+            android:backgroundTint="@color/spendly_warning_bg"
             android:paddingHorizontal="8dp"
             android:paddingVertical="3dp"
             android:text="☀️ Buổi sáng"
-            android:textColor="#D68910"
+            android:textColor="@color/spendly_warning"
             android:textSize="11sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -66,7 +66,7 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:background="@drawable/bg_circle_avatar"
-            android:backgroundTint="#FFFFFF"
+            android:backgroundTint="@color/spendly_surface"
             android:contentDescription="Tìm kiếm"
             android:padding="10dp"
             android:src="@drawable/ic_search" />
@@ -78,7 +78,7 @@
             android:layout_height="40dp"
             android:layout_marginStart="10dp"
             android:background="@drawable/bg_circle_avatar"
-            android:backgroundTint="#E3DCFF"
+            android:backgroundTint="?attr/colorPrimaryContainer"
             android:contentDescription="Hồ sơ"
             android:padding="8dp"
             android:src="@drawable/ic_person" />

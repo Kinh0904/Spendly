@@ -1,13 +1,18 @@
 package com.example.spendly.presentation.settings
 
-import android.graphics.Color
+import com.example.spendly.data.recurring.Notifier
+import com.example.spendly.data.recurring.RecurringStore
+import com.example.spendly.data.recurring.ReminderPrefs
+import android.Manifest
+import android.os.Build
+import androidx.activity.result.contract.ActivityResultContracts
+import com.example.spendly.utils.ThemeColors
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import com.example.spendly.R
@@ -20,6 +25,7 @@ import com.example.spendly.presentation.review.RegretJournalFragment
 import java.time.LocalDate
 import com.example.spendly.databinding.FragmentSettingsBinding
 import com.example.spendly.presentation.auth.login.LoginFragment
+import com.example.spendly.utils.SampleDataLoader
 import com.example.spendly.utils.ThemeManager
 
 class SettingsFragment : Fragment() {
@@ -85,39 +91,67 @@ class SettingsFragment : Fragment() {
         }
 
         activeView.setBackgroundResource(R.drawable.bg_statistics_pill_active)
-        activeView.setTextColor(Color.parseColor("#27243A"))
+        activeView.setTextColor(ThemeColors.text(requireContext()))
         activeView.setTypeface(null, android.graphics.Typeface.BOLD)
     }
 
     private fun resetPill(tv: TextView) {
         tv.background = null
-        tv.setTextColor(Color.parseColor("#7A768F"))
+        tv.setTextColor(ThemeColors.muted(requireContext()))
         tv.setTypeface(null, android.graphics.Typeface.NORMAL)
     }
 
     private fun setupAccentSelector() {
-        binding.btnAccentPurple.setOnClickListener {
-            ThemeManager.setAccentColor(requireContext(), ThemeManager.ACCENT_PURPLE)
-            Toast.makeText(requireContext(), "Đã chọn màu Tím", Toast.LENGTH_SHORT).show()
-        }
+        val current = ThemeManager.getAccent(requireContext())
+        binding.checkPurple.visibility = if (current == ThemeManager.ACCENT_PURPLE) View.VISIBLE else View.GONE
+        binding.checkBlue.visibility = if (current == ThemeManager.ACCENT_BLUE) View.VISIBLE else View.GONE
+        binding.checkGreen.visibility = if (current == ThemeManager.ACCENT_GREEN) View.VISIBLE else View.GONE
+        binding.checkOrange.visibility = if (current == ThemeManager.ACCENT_ORANGE) View.VISIBLE else View.GONE
 
-        binding.btnAccentBlue.setOnClickListener {
-            ThemeManager.setAccentColor(requireContext(), ThemeManager.ACCENT_BLUE)
-            Toast.makeText(requireContext(), "Đã chọn màu Xanh dương", Toast.LENGTH_SHORT).show()
-        }
+        // Đổi màu nhấn sẽ tạo lại Activity nên toàn bộ app (kể cả thanh điều hướng) đổi màu ngay.
+        binding.btnAccentPurple.setOnClickListener { ThemeManager.setAccent(requireActivity(), ThemeManager.ACCENT_PURPLE) }
+        binding.btnAccentBlue.setOnClickListener { ThemeManager.setAccent(requireActivity(), ThemeManager.ACCENT_BLUE) }
+        binding.btnAccentGreen.setOnClickListener { ThemeManager.setAccent(requireActivity(), ThemeManager.ACCENT_GREEN) }
+        binding.btnAccentOrange.setOnClickListener { ThemeManager.setAccent(requireActivity(), ThemeManager.ACCENT_ORANGE) }
+    }
 
-        binding.btnAccentGreen.setOnClickListener {
-            ThemeManager.setAccentColor(requireContext(), ThemeManager.ACCENT_GREEN)
-            Toast.makeText(requireContext(), "Đã chọn màu Xanh lá", Toast.LENGTH_SHORT).show()
+    private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) {
+            ReminderPrefs(requireContext()).enabled = true
+        } else {
+            _binding?.switchReminders?.isChecked = false
+            Toast.makeText(requireContext(), R.string.reminder_permission_denied, Toast.LENGTH_LONG).show()
         }
+    }
 
-        binding.btnAccentOrange.setOnClickListener {
-            ThemeManager.setAccentColor(requireContext(), ThemeManager.ACCENT_ORANGE)
-            Toast.makeText(requireContext(), "Đã chọn màu Cam", Toast.LENGTH_SHORT).show()
+    private fun setupReminderSwitch() {
+        val prefs = ReminderPrefs(requireContext())
+        // Hiện đúng trạng thái thật: đã bật trong app và hệ thống vẫn cho phép thông báo.
+        binding.switchReminders.isChecked = prefs.enabled && Notifier.canNotify(requireContext())
+        binding.switchReminders.setOnCheckedChangeListener { button, checked ->
+            if (!button.isPressed) return@setOnCheckedChangeListener // bỏ qua khi code tự đặt lại trạng thái
+            if (!checked) {
+                prefs.enabled = false
+            } else if (Notifier.canNotify(requireContext())) {
+                prefs.enabled = true
+            } else if (Build.VERSION.SDK_INT >= 33) {
+                notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                button.isChecked = false
+                Toast.makeText(requireContext(), R.string.reminder_permission_denied, Toast.LENGTH_LONG).show()
+            }
         }
     }
 
     private fun setupShortcutListeners() {
+        setupReminderSwitch()
+        binding.btnRecurring.setOnClickListener {
+            (activity as? com.example.spendly.MainActivity)?.navigateToFragment(com.example.spendly.presentation.recurring.RecurringFragment())
+        }
+        binding.btnAccount.setOnClickListener {
+            (activity as? com.example.spendly.MainActivity)?.navigateToFragment(com.example.spendly.presentation.auth.AccountFragment())
+        }
+
         binding.btnCategoryManagement.setOnClickListener {
             (activity as? com.example.spendly.MainActivity)?.navigateToFragment(com.example.spendly.presentation.category.CategoryFragment())
         }
@@ -131,6 +165,8 @@ class SettingsFragment : Fragment() {
         }
         binding.btnExportCsv.setOnClickListener { startExport() }
         binding.btnDeleteData.setOnClickListener { confirmDeleteData() }
+        binding.btnLoadSample.setOnClickListener { confirmLoadSample() }
+        binding.btnRemoveSample.setOnClickListener { removeSample() }
         binding.btnLogout.setOnClickListener { confirmLogout() }
     }
 
@@ -157,6 +193,27 @@ class SettingsFragment : Fragment() {
         }
     }
 
+    private fun confirmLoadSample() {
+        AlertDialog.Builder(requireContext())
+            .setTitle("Nạp dữ liệu mẫu?")
+            .setMessage("Thêm khoảng 3 tháng giao dịch mẫu (ghi chú \"Dữ liệu mẫu\") vào tài khoản này để xem thử Trang chủ, Thống kê, Nhật ký hối tiếc. Giao dịch thật của bạn được giữ nguyên, và bạn có thể xóa riêng dữ liệu mẫu bất cứ lúc nào.")
+            .setNegativeButton("Hủy", null)
+            .setPositiveButton("Nạp") { _, _ ->
+                val ctx = requireContext()
+                val user = AuthRepository.getInstance(ctx).currentUser() ?: return@setPositiveButton
+                val n = SampleDataLoader.load(ctx, user.id)
+                Toast.makeText(ctx, "Đã thêm $n giao dịch mẫu", Toast.LENGTH_LONG).show()
+            }
+            .show()
+    }
+
+    private fun removeSample() {
+        val ctx = requireContext()
+        val user = AuthRepository.getInstance(ctx).currentUser() ?: return
+        val n = SampleDataLoader.remove(ctx, user.id)
+        Toast.makeText(ctx, if (n == 0) "Không có dữ liệu mẫu để xóa" else "Đã xóa $n giao dịch mẫu", Toast.LENGTH_LONG).show()
+    }
+
     /** Xóa giao dịch, ngân sách, hạn mức và danh mục tự tạo của tài khoản này (không đụng tới tài khoản đăng nhập). */
     private fun confirmDeleteData() {
         AlertDialog.Builder(requireContext())
@@ -168,6 +225,7 @@ class SettingsFragment : Fragment() {
                 val user = AuthRepository.getInstance(ctx).currentUser() ?: return@setPositiveButton
                 val n = TransactionRepository.getInstance(ctx).deleteAll(user.id)
                 BudgetStore.getInstance(ctx).clear(user.id)
+                RecurringStore.getInstance(ctx).clear(user.id)
                 CategoryRepository.getInstance(ctx).reset(user.id)
                 Toast.makeText(ctx, "Đã xóa $n giao dịch và đặt lại danh mục", Toast.LENGTH_LONG).show()
             }
