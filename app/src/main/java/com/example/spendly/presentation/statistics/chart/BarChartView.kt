@@ -1,5 +1,6 @@
 package com.example.spendly.presentation.statistics.chart
 
+import com.example.spendly.utils.ThemeColors
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
@@ -25,18 +26,18 @@ class BarChartView @JvmOverloads constructor(
     }
 
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#7A768F")
+        color = ThemeColors.muted(context)
         textSize = 28f
         textAlign = Paint.Align.CENTER
     }
 
     private val tooltipBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#7C4DFF")
+        color = ThemeColors.primary(context)
         style = Paint.Style.FILL
     }
 
     private val tooltipTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.WHITE
+        color = ThemeColors.onPrimary(context)
         textSize = 26f
         textAlign = Paint.Align.CENTER
         isFakeBoldText = true
@@ -105,11 +106,11 @@ class BarChartView @JvmOverloads constructor(
             }
 
             val rect = RectF(left, barTop, right, barBottom)
-            barPaint.color = if (highlighted) Color.parseColor("#7C4DFF") else Color.parseColor("#D1C7FB")
+            barPaint.color = if (highlighted) ThemeColors.primary(context) else ThemeColors.container(context)
             canvas.drawRoundRect(rect, 16f, 16f, barPaint)
 
             // Draw label
-            labelPaint.color = if (highlighted) Color.parseColor("#7C4DFF") else Color.parseColor("#7A768F")
+            labelPaint.color = if (highlighted) ThemeColors.primary(context) else ThemeColors.muted(context)
             labelPaint.isFakeBoldText = highlighted
             canvas.drawText(item.label, centerX, height - 8f, labelPaint)
 

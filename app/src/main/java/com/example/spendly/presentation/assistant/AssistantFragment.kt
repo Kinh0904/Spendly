@@ -12,10 +12,12 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import com.example.spendly.MainActivity
 import com.example.spendly.data.auth.AuthRepository
+import com.example.spendly.data.remote.ReportAiClient
 import com.example.spendly.data.transaction.BudgetStore
 import com.example.spendly.data.transaction.CategoryRepository
 import com.example.spendly.data.transaction.TransactionRepository
 import com.example.spendly.databinding.FragmentAssistantBinding
+import com.example.spendly.domain.ai.SpendlyAIPayloadBuilder
 import com.example.spendly.domain.nlp.AssistantContext
 import com.example.spendly.domain.nlp.AssistantEngine
 import com.example.spendly.domain.nlp.ParsedExpense
@@ -25,20 +27,22 @@ import com.example.spendly.domain.transaction.MoneyFormat
 import com.example.spendly.presentation.transaction.TransactionActions
 import com.example.spendly.presentation.transaction.add.ExpenseEntryFragment
 import com.example.spendly.utils.NavigationHelper
+import com.example.spendly.utils.ThemeColors
 import java.time.LocalDate
 
-/**
- * Trợ lý hỏi đáp về chi tiêu. Trả lời bằng quy tắc trên dữ liệu thật của người dùng (không dùng AI, không cần mạng);
- * câu nói có số tiền sẽ thành bản nháp khoản chi, chỉ được lưu khi người dùng bấm "Lưu".
- */
 class AssistantFragment : Fragment() {
 
     private var _binding: FragmentAssistantBinding? = null
     private val binding get() = _binding!!
 
     private lateinit var userId: String
+    private var userDisplayName: String = "Người dùng"
     private var book: CategoryBook = CategoryBook.DEFAULT
     private var draft: ParsedExpense? = null
+
+    private lateinit var reportAiClient: ReportAiClient
+    private val aiHistory = mutableListOf<ReportAiClient.ChatHistoryItem>()
+    private var isWaitingAi = false
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentAssistantBinding.inflate(inflater, container, false)
@@ -49,7 +53,9 @@ class AssistantFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         val user = AuthRepository.getInstance(requireContext()).currentUser() ?: return
         userId = user.id
+        userDisplayName = user.displayName.ifBlank { user.fullName }
         book = CategoryRepository.getInstance(requireContext()).load(userId)
+        reportAiClient = ReportAiClient(requireContext())
 
         binding.navBack.setOnClickListener { parentFragmentManager.popBackStack() }
         listOf(binding.askExpense, binding.askMost, binding.askBudget, binding.askTips).forEach { chip ->
@@ -65,27 +71,95 @@ class AssistantFragment : Fragment() {
     }
 
     private fun sendTyped() {
+        if (isWaitingAi) return
         val msg = binding.messageInput.text.toString().trim()
         if (msg.isEmpty()) return
         binding.messageInput.text?.clear()
         ask(msg)
     }
 
-    /** Đọc dữ liệu mới nhất mỗi lần hỏi để câu trả lời luôn khớp với giao dịch vừa ghi. */
     private fun ask(text: String) {
+        if (isWaitingAi) return
         val ctx = requireContext()
+        val transactions = TransactionRepository.getInstance(ctx).getAll(userId)
+        val monthlyBudget = BudgetStore.getInstance(ctx).getMonthly(userId)
+        val categoryLimits = BudgetStore.getInstance(ctx).getCategoryLimits(userId)
+
         val context = AssistantContext(
-            transactions = TransactionRepository.getInstance(ctx).getAll(userId),
-            monthlyBudget = BudgetStore.getInstance(ctx).getMonthly(userId),
-            categoryLimits = BudgetStore.getInstance(ctx).getCategoryLimits(userId),
+            transactions = transactions,
+            monthlyBudget = monthlyBudget,
+            categoryLimits = categoryLimits,
             book = book,
             today = LocalDate.now(),
         )
-        val reply = AssistantEngine.reply(text, context)
+        val offlineReply = AssistantEngine.reply(text, context)
         addBubble(text, mine = true)
-        addBubble(reply.text, mine = false)
-        draft = reply.draft
+
+        // Nếu là câu nhập khoản chi (có số tiền -> tạo bản nháp), xử lý ngay tại chỗ không cần gọi AI.
+        if (offlineReply.draft != null) {
+            addBubble(offlineReply.text, mine = false)
+            draft = offlineReply.draft
+            showDraft()
+            return
+        }
+
+        draft = null
         showDraft()
+
+        // Đóng gói dữ liệu thói quen chi tiêu theo đúng userId
+        val txRecords = transactions.map { tx ->
+            SpendlyAIPayloadBuilder.TxRecord(
+                id = tx.id,
+                isIncome = tx.type.name == "INCOME",
+                amount = tx.amount,
+                categoryName = book.byId(tx.categoryId)?.name ?: "Khác",
+                title = tx.title,
+                dateIso = tx.date.toString(),
+                worthLabel = tx.worth?.name.orEmpty(),
+               // worthReason = tx.worthReason.orEmpty(),
+            )
+        }
+        val limitRecords = categoryLimits.mapNotNull { (catId, limit) ->
+            book.byId(catId)?.name?.let { SpendlyAIPayloadBuilder.CategoryLimitRecord(it, limit) }
+        }
+        val payload = SpendlyAIPayloadBuilder.buildPayload(
+            userDisplayName = userDisplayName,
+            monthlyBudget = monthlyBudget ?: 0L,
+            transactions = txRecords,
+            categoryLimits = limitRecords,
+            today = LocalDate.now(),
+        )
+
+        isWaitingAi = true
+        binding.sendMessage.isEnabled = false
+        val loadingBubble = addBubble("Đang phân tích dữ liệu chi tiêu...", mine = false)
+
+        reportAiClient.askReport(
+            userId = userId,
+            question = text,
+            reportData = payload,
+            history = aiHistory,
+            callback = object : ReportAiClient.Callback {
+                override fun onSuccess(answer: String) {
+                    if (_binding == null) return
+                    isWaitingAi = false
+                    binding.sendMessage.isEnabled = true
+                    loadingBubble.text = answer
+                    aiHistory.add(ReportAiClient.ChatHistoryItem("user", text))
+                    aiHistory.add(ReportAiClient.ChatHistoryItem("assistant", answer))
+                    binding.chatScroll.post { binding.chatScroll.fullScroll(View.FOCUS_DOWN) }
+                }
+
+                override fun onError(message: String) {
+                    if (_binding == null) return
+                    isWaitingAi = false
+                    binding.sendMessage.isEnabled = true
+                    // Mất mạng hoặc server tắt -> tự lùi về trợ lý quy tắc offline
+                    loadingBubble.text = "${offlineReply.text}\n\n(Đang dùng chế độ offline do chưa kết nối được AI)"
+                    binding.chatScroll.post { binding.chatScroll.fullScroll(View.FOCUS_DOWN) }
+                }
+            },
+        )
     }
 
     private fun showDraft() {
@@ -99,7 +173,6 @@ class AssistantFragment : Fragment() {
 
     private fun saveDraft() {
         val d = draft ?: return
-        // Chưa đoán được danh mục thì để người dùng chọn trong form đầy đủ, không tự gán bừa.
         if (d.categoryId == null) { editDraft(); return }
         val saved = TransactionActions.quickSave(requireContext(), userId, book, d.amount, d.title, d.categoryId, d.type, d.date)
         if (saved == null) {
@@ -118,13 +191,18 @@ class AssistantFragment : Fragment() {
         )
     }
 
-    private fun addBubble(text: String, mine: Boolean) {
+    private fun addBubble(text: String, mine: Boolean): TextView {
         val tv = TextView(requireContext()).apply {
             this.text = text
             textSize = 14f
-            setTextColor(if (mine) 0xFFFFFFFF.toInt() else 0xFF272536.toInt())
+            val c = requireContext()
+            setTextColor(if (mine) ThemeColors.onPrimary(c) else ThemeColors.text(c))
             setPadding(dp(14), dp(11), dp(14), dp(11))
-            setBackgroundColor(if (mine) 0xFF8058F5.toInt() else 0xFFFFFFFF.toInt())
+            val r = dp(18).toFloat(); val small = dp(4).toFloat()
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(if (mine) ThemeColors.primary(c) else ThemeColors.surface(c))
+                cornerRadii = if (mine) floatArrayOf(r, r, r, r, small, small, r, r) else floatArrayOf(r, r, r, r, r, r, small, small)
+            }
         }
         val lp = LinearLayout.LayoutParams(-2, -2).apply {
             topMargin = dp(7)
@@ -133,9 +211,16 @@ class AssistantFragment : Fragment() {
         }
         binding.chatMessages.addView(tv, lp)
         binding.chatScroll.post { binding.chatScroll.fullScroll(View.FOCUS_DOWN) }
+        return tv
     }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
-    override fun onDestroyView() { super.onDestroyView(); _binding = null }
+    override fun onDestroyView() {
+        super.onDestroyView()
+        if (::reportAiClient.isInitialized) {
+            reportAiClient.shutdown()
+        }
+        _binding = null
+    }
 }

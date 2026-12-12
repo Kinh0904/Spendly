@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- Android 11+: cần khai báo để SpeechRecognizer.isRecognitionAvailable() thấy dịch vụ nhận giọng nói -->
     <queries>
         <intent>
