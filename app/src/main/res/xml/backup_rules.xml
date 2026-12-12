@@ -7,5 +7,7 @@
     <exclude domain="sharedpref" path="spendly_auth_prefs.xml" />
     <exclude domain="sharedpref" path="spendly_budget_prefs.xml" />
     <exclude domain="sharedpref" path="spendly_category_prefs.xml" />
+    <exclude domain="sharedpref" path="spendly_recurring_prefs.xml" />
+    <exclude domain="sharedpref" path="spendly_reminder_prefs.xml" />
     <exclude domain="database" path="spendly_transactions.db" />
 </full-backup-content>

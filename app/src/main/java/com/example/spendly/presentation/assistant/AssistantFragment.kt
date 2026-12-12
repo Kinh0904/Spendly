@@ -1,5 +1,6 @@
 package com.example.spendly.presentation.assistant
 
+import com.example.spendly.utils.ThemeColors
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -198,6 +199,7 @@ class AssistantFragment : Fragment() {
             val c = requireContext()
             setTextColor(if (mine) ThemeColors.onPrimary(c) else ThemeColors.text(c))
             setPadding(dp(14), dp(11), dp(14), dp(11))
+            // Bong bóng bo tròn; góc phía người nói vuông lại như tin nhắn chat.
             val r = dp(18).toFloat(); val small = dp(4).toFloat()
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(if (mine) ThemeColors.primary(c) else ThemeColors.surface(c))

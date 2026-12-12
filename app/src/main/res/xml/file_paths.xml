@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Ảnh hóa đơn tạm: cacheDir/receipts/, bị xóa ngay sau khi đọc xong -->
+    <cache-path name="receipts" path="receipts/" />
+</paths>

@@ -11,6 +11,12 @@ enum class AuthError {
     PHONE_TAKEN,
     INVALID_CREDENTIALS,
     STORAGE_FAILED,
+
+    /** Mật khẩu hiện tại nhập sai khi đổi mật khẩu. */
+    WRONG_PASSWORD,
+
+    /** Thông tin xác minh khi đặt lại mật khẩu không khớp (không nói rõ sai ở đâu để khỏi lộ tài khoản). */
+    RECOVERY_MISMATCH,
 }
 
 sealed class AuthResult {
@@ -102,6 +108,91 @@ class AuthRepository(
             sessionUserId = id
         }
         return user
+    }
+
+    /**
+     * Đổi mật khẩu cho tài khoản đang đăng nhập. Phải nhập đúng mật khẩu hiện tại.
+     * Mật khẩu mới được băm lại với salt mới.
+     */
+    @Synchronized
+    fun changePassword(userId: String, currentPassword: String, newPassword: String): AuthResult {
+        if (AuthValidator.validateNewPassword(newPassword) != null) {
+            return AuthResult.Failure(AuthError.INVALID_INPUT)
+        }
+        val accounts = store.loadAccounts()
+        val account = accounts.firstOrNull { it.id == userId }
+            ?: return AuthResult.Failure(AuthError.INVALID_INPUT)
+        if (!hasher.verify(currentPassword, account.passwordHash, account.salt, account.iterations)) {
+            return AuthResult.Failure(AuthError.WRONG_PASSWORD)
+        }
+        return saveWithPassword(accounts, account, newPassword)
+    }
+
+    /**
+     * Đặt lại mật khẩu khi quên. Ứng dụng chưa có máy chủ nên không gửi được email/SMS;
+     * người dùng chứng minh là chủ tài khoản bằng email cùng số điện thoại đã đăng ký
+     * (hoặc họ tên đầy đủ nếu tài khoản không có số điện thoại).
+     * Mọi trường hợp sai đều trả cùng một lỗi [AuthError.RECOVERY_MISMATCH].
+     */
+    @Synchronized
+    fun resetPassword(email: String, proof: String, newPassword: String): AuthResult {
+        if (AuthValidator.validateEmail(email) != null ||
+            AuthValidator.validateNewPassword(newPassword) != null
+        ) {
+            return AuthResult.Failure(AuthError.INVALID_INPUT)
+        }
+        val accounts = store.loadAccounts()
+        val key = AuthValidator.normalizeEmail(email)
+        val account = accounts.firstOrNull { it.email == key }
+            ?: return AuthResult.Failure(AuthError.RECOVERY_MISMATCH)
+        val proofOk = if (account.phone != null) {
+            AuthValidator.normalizePhone(proof) == account.phone
+        } else {
+            AuthValidator.normalizeName(proof).equals(account.fullName, ignoreCase = true)
+        }
+        if (!proofOk) return AuthResult.Failure(AuthError.RECOVERY_MISMATCH)
+        return saveWithPassword(accounts, account, newPassword)
+    }
+
+    /** Sửa họ tên, email, số điện thoại. Email và số điện thoại không được trùng tài khoản khác. */
+    @Synchronized
+    fun updateProfile(userId: String, fullName: String, email: String, phone: String?): AuthResult {
+        val invalid = AuthValidator.validateName(fullName) != null ||
+            AuthValidator.validateEmail(email) != null ||
+            AuthValidator.validateOptionalPhone(phone.orEmpty()) != null
+        if (invalid) return AuthResult.Failure(AuthError.INVALID_INPUT)
+
+        val accounts = store.loadAccounts()
+        val account = accounts.firstOrNull { it.id == userId }
+            ?: return AuthResult.Failure(AuthError.INVALID_INPUT)
+        val normalizedEmail = AuthValidator.normalizeEmail(email)
+        val normalizedPhone = phone?.takeIf { it.isNotBlank() }?.let(AuthValidator::normalizePhone)
+        val others = accounts.filter { it.id != userId }
+        if (others.any { it.email == normalizedEmail }) return AuthResult.Failure(AuthError.EMAIL_TAKEN)
+        if (normalizedPhone != null && others.any { it.phone == normalizedPhone }) {
+            return AuthResult.Failure(AuthError.PHONE_TAKEN)
+        }
+
+        val updated = account.copy(
+            fullName = AuthValidator.normalizeName(fullName),
+            email = normalizedEmail,
+            phone = normalizedPhone,
+        )
+        return if (store.saveAccounts(accounts.map { if (it.id == userId) updated else it })) {
+            AuthResult.Success(updated)
+        } else {
+            AuthResult.Failure(AuthError.STORAGE_FAILED)
+        }
+    }
+
+    private fun saveWithPassword(accounts: List<UserAccount>, account: UserAccount, newPassword: String): AuthResult {
+        val hashed = hasher.hash(newPassword)
+        val updated = account.copy(passwordHash = hashed.hash, salt = hashed.salt, iterations = hashed.iterations)
+        return if (store.saveAccounts(accounts.map { if (it.id == account.id) updated else it })) {
+            AuthResult.Success(updated)
+        } else {
+            AuthResult.Failure(AuthError.STORAGE_FAILED)
+        }
     }
 
     @Synchronized
