@@ -12,9 +12,10 @@ import com.example.spendly.data.auth.AuthResult
 import com.example.spendly.databinding.FragmentAccountBinding
 import com.example.spendly.domain.auth.AuthValidator
 import com.example.spendly.utils.NavigationHelper
+import com.example.spendly.utils.HasBottomToolbar
 
 /** Màn "Tài khoản": sửa họ tên, email, số điện thoại và đổi mật khẩu. Mở từ Cài đặt. */
-class AccountFragment : Fragment() {
+class AccountFragment : Fragment(), HasBottomToolbar {
 
     private var _binding: FragmentAccountBinding? = null
     private val binding get() = _binding!!
@@ -29,7 +30,7 @@ class AccountFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         repo = AuthRepository.getInstance(requireContext())
-        NavigationHelper.setupBottomToolbar(binding.root, NavigationHelper.Destination.SETTINGS)
+        NavigationHelper.setupBottomToolbar(binding.viewToolbar, NavigationHelper.Destination.SETTINGS)
         binding.navBack.setOnClickListener { parentFragmentManager.popBackStack() }
 
         // Không điền lại khi xoay màn hình: EditText tự khôi phục nội dung người dùng đang sửa dở.

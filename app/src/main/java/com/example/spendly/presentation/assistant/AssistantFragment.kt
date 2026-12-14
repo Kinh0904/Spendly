@@ -62,7 +62,6 @@ class AssistantFragment : Fragment() {
         }
         binding.saveDraft.setOnClickListener { saveDraft() }
         binding.editDraft.setOnClickListener { editDraft() }
-        NavigationHelper.setupBottomToolbar(binding.root, NavigationHelper.Destination.HOME)
     }
 
     private fun sendTyped() {

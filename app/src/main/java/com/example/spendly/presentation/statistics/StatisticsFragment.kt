@@ -20,8 +20,10 @@ import com.example.spendly.domain.transaction.MoneyFormat
 import com.example.spendly.domain.transaction.Period
 import com.example.spendly.databinding.FragmentStatisticsBinding
 import com.example.spendly.databinding.ItemStatisticsCategoryBinding
+import com.example.spendly.utils.HasBottomToolbar
+import com.example.spendly.utils.NavigationHelper
 
-class StatisticsFragment : Fragment() {
+class StatisticsFragment : Fragment(), HasBottomToolbar {
 
     private var _binding: FragmentStatisticsBinding? = null
     private val binding get() = _binding!!
@@ -41,10 +43,7 @@ class StatisticsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        com.example.spendly.utils.NavigationHelper.setupBottomToolbar(
-            binding.root,
-            com.example.spendly.utils.NavigationHelper.Destination.STATISTICS
-        )
+        NavigationHelper.setupBottomToolbar(binding.viewToolbar, NavigationHelper.Destination.STATISTICS, binding.statisticsScroll)
         setupSelectorListeners()
         binding.budgetCard.root.setOnClickListener { showBudgetDialog() }
         observeViewModel()
@@ -243,4 +242,4 @@ class StatisticsFragment : Fragment() {
         super.onDestroyView()
         _binding = null
     }
-}
+}

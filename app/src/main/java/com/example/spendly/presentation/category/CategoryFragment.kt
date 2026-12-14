@@ -31,9 +31,10 @@ import com.example.spendly.presentation.common.MoneyInput
 import com.example.spendly.presentation.transaction.add.BudgetFragment
 import com.example.spendly.utils.NavigationHelper
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.example.spendly.utils.HasBottomToolbar
 
 /** Quản lý danh mục thu/chi của tài khoản đang đăng nhập: thêm, sửa, xóa (chuyển giao dịch sang danh mục khác), hạn mức tháng. */
-class CategoryFragment : Fragment() {
+class CategoryFragment : Fragment(), HasBottomToolbar {
 
     private var _binding: FragmentCategoryBinding? = null
     private val binding get() = _binding!!
@@ -62,7 +63,7 @@ class CategoryFragment : Fragment() {
         binding.tabIncome.setOnClickListener { selectedType = TransactionType.INCOME; render() }
         binding.addCategory.setOnClickListener { editCategory(null) }
         binding.budgetManagement.setOnClickListener { (activity as? MainActivity)?.navigateToFragment(BudgetFragment()) }
-        NavigationHelper.setupBottomToolbar(binding.root, NavigationHelper.Destination.SETTINGS)
+        NavigationHelper.setupBottomToolbar(binding.viewToolbar, NavigationHelper.Destination.SETTINGS)
         render()
     }
 
