@@ -32,8 +32,9 @@ import com.example.spendly.presentation.transaction.TransactionUi
 import com.example.spendly.presentation.transaction.add.ExpenseEntryFragment
 import com.example.spendly.utils.NavigationHelper
 import java.time.LocalDate
+import com.example.spendly.utils.HasBottomToolbar
 
-class HistoryFragment : Fragment() {
+class HistoryFragment : Fragment(), HasBottomToolbar {
 
     private var _binding: FragmentHistoryBinding? = null
     private val binding get() = _binding!!
@@ -57,7 +58,7 @@ class HistoryFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        NavigationHelper.setupBottomToolbar(binding.root, NavigationHelper.Destination.HISTORY)
+        NavigationHelper.setupBottomToolbar(binding.viewToolbar, NavigationHelper.Destination.HISTORY, binding.historyScroll)
         binding.rvTransactionHistory.adapter = adapter
 
         val user = AuthRepository.getInstance(requireContext()).currentUser()

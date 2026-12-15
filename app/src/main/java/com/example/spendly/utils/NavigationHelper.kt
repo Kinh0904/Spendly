@@ -2,88 +2,57 @@ package com.example.spendly.utils
 
 import android.graphics.Typeface
 import android.view.View
-import android.view.ViewGroup
-import android.widget.ScrollView
 import android.widget.TextView
-import androidx.core.widget.NestedScrollView
 import com.example.spendly.MainActivity
-import com.example.spendly.R
+import com.example.spendly.databinding.ViewToolbarBinding
 import com.example.spendly.presentation.history.HistoryFragment
 import com.example.spendly.presentation.home.HomeFragment
 import com.example.spendly.presentation.settings.SettingsFragment
 import com.example.spendly.presentation.statistics.StatisticsFragment
-import com.example.spendly.presentation.category.CategoryFragment
-import com.example.spendly.presentation.transaction.add.BudgetFragment
-import com.example.spendly.presentation.assistant.AssistantFragment
 import com.example.spendly.presentation.transaction.add.AddTransactionSheet
 
 object NavigationHelper {
 
-    fun setupBottomToolbar(rootView: View, currentDestination: Destination) {
-        val navHome = rootView.findViewById<View>(R.id.nav_home)
-        val navHistory = rootView.findViewById<View>(R.id.nav_history)
-        val navAdd = rootView.findViewById<View>(R.id.nav_add)
-        val navStatistics = rootView.findViewById<View>(R.id.nav_statistics)
-        val navSettings = rootView.findViewById<View>(R.id.nav_settings)
+    /**
+     * Gắn sự kiện cho thanh điều hướng dưới bằng ViewBinding.
+     * [toolbar] là binding của thẻ <include layout="@layout/view_toolbar"> trong màn hình (vd. binding.viewToolbar).
+     * [scrollView] (tùy chọn) là vùng cuộn chính của tab: cuộn xuống thì thu bong bóng AI lại, cuộn lên thì hiện lại.
+     */
+    fun setupBottomToolbar(toolbar: ViewToolbarBinding, currentDestination: Destination, scrollView: View? = null) {
+        val host = toolbar.root.context as? MainActivity
 
         // Tab đang chọn đổi màu theo màu nhấn (icon + chữ + viên thuốc nền), các tab khác xám.
-        markSelected(navHome, currentDestination == Destination.HOME)
-        markSelected(navHistory, currentDestination == Destination.HISTORY)
-        markSelected(navStatistics, currentDestination == Destination.STATISTICS)
-        markSelected(navSettings, currentDestination == Destination.SETTINGS)
+        with(toolbar.navHome) { markSelected(navPill, navIcon, navLabel, currentDestination == Destination.HOME) }
+        with(toolbar.navHistory) { markSelected(navPill, navIcon, navLabel, currentDestination == Destination.HISTORY) }
+        with(toolbar.navStatistics) { markSelected(navPill, navIcon, navLabel, currentDestination == Destination.STATISTICS) }
+        with(toolbar.navSettings) { markSelected(navPill, navIcon, navLabel, currentDestination == Destination.SETTINGS) }
 
-        navHome?.setOnClickListener {
-            if (currentDestination != Destination.HOME) {
-                (rootView.context as? MainActivity)?.navigateToFragment(HomeFragment())
-            }
+        toolbar.navHome.root.setOnClickListener {
+            if (currentDestination != Destination.HOME) host?.navigateToFragment(HomeFragment())
+        }
+        toolbar.navHistory.root.setOnClickListener {
+            if (currentDestination != Destination.HISTORY) host?.navigateToFragment(HistoryFragment())
+        }
+        toolbar.navAdd.root.setOnClickListener {
+            host?.let { AddTransactionSheet.show(it, currentDestination) }
+        }
+        toolbar.navStatistics.root.setOnClickListener {
+            if (currentDestination != Destination.STATISTICS) host?.navigateToFragment(StatisticsFragment())
+        }
+        toolbar.navSettings.root.setOnClickListener {
+            if (currentDestination != Destination.SETTINGS) host?.navigateToFragment(SettingsFragment())
         }
 
-        navHistory?.setOnClickListener {
-            if (currentDestination != Destination.HISTORY) {
-                (rootView.context as? MainActivity)?.navigateToFragment(HistoryFragment())
-            }
-        }
-
-        navAdd?.setOnClickListener {
-            val host = rootView.context as? MainActivity ?: return@setOnClickListener
-            AddTransactionSheet.show(host, currentDestination)
-        }
-
-        // Cuộn nội dung xuống thì thu bong bóng AI lại để không che dòng cuối; cuộn lên thì hiện lại.
-        findScrollView(rootView)?.setOnScrollChangeListener { _, _, scrollY, _, oldScrollY ->
-            (rootView.context as? MainActivity)?.onContentScrolled(scrollY - oldScrollY)
-        }
-
-        navStatistics?.setOnClickListener {
-            if (currentDestination != Destination.STATISTICS) {
-                (rootView.context as? MainActivity)?.navigateToFragment(StatisticsFragment())
-            }
-        }
-
-        navSettings?.setOnClickListener {
-            if (currentDestination != Destination.SETTINGS) {
-                (rootView.context as? MainActivity)?.navigateToFragment(SettingsFragment())
-            }
+        scrollView?.setOnScrollChangeListener { _, _, scrollY, _, oldScrollY ->
+            host?.onContentScrolled(scrollY - oldScrollY)
         }
     }
 
-    /** ScrollView/NestedScrollView đầu tiên trong màn hình (tìm theo chiều sâu). */
-    private fun findScrollView(view: View): View? {
-        if (view is ScrollView || view is NestedScrollView) return view
-        if (view is ViewGroup) {
-            for (i in 0 until view.childCount) findScrollView(view.getChildAt(i))?.let { return it }
-        }
-        return null
-    }
-
-    private fun markSelected(item: View?, selected: Boolean) {
-        item ?: return
-        item.findViewById<View>(R.id.nav_pill)?.isSelected = selected
-        item.findViewById<View>(R.id.nav_icon)?.isSelected = selected
-        item.findViewById<TextView>(R.id.nav_label)?.apply {
-            isSelected = selected
-            setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
-        }
+    private fun markSelected(pill: View, icon: View, label: TextView, selected: Boolean) {
+        pill.isSelected = selected
+        icon.isSelected = selected
+        label.isSelected = selected
+        label.setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
     }
 
     /** Chuyển tới một màn hình chính (dùng khi cần quay về từ form, không có back stack). */

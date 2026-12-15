@@ -36,8 +36,9 @@ import com.example.spendly.presentation.receipt.ReceiptFragment
 import com.example.spendly.presentation.voice.VoiceExpenseFragment
 import com.example.spendly.presentation.transaction.add.AddTransactionSheet
 import androidx.core.graphics.ColorUtils
+import com.example.spendly.utils.HasBottomToolbar
 
-class HomeFragment : Fragment() {
+class HomeFragment : Fragment(), HasBottomToolbar {
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
@@ -54,7 +55,7 @@ class HomeFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        NavigationHelper.setupBottomToolbar(binding.root, NavigationHelper.Destination.HOME)
+        NavigationHelper.setupBottomToolbar(binding.bottomToolbar, NavigationHelper.Destination.HOME, binding.homeScroll)
         AuthRepository.getInstance(requireContext()).currentUser()?.let { user ->
             binding.viewHomeHeader.tvGreetingTitle.text = getString(R.string.spendly_greeting, user.displayName)
         }

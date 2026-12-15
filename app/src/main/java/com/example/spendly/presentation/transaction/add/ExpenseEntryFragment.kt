@@ -39,6 +39,7 @@ import com.example.spendly.presentation.transaction.TransactionActions
 import com.example.spendly.presentation.transaction.TransactionUi
 import com.example.spendly.utils.NavigationHelper
 import java.time.LocalDate
+import com.example.spendly.databinding.ItemCategoryChipBinding
 
 /**
  * Màn hình ghi giao dịch (khoản chi / khoản thu). Dùng chung cho thêm mới và sửa:
@@ -194,7 +195,7 @@ class ExpenseEntryFragment : Fragment() {
         group.removeAllViews()
         val inflater = LayoutInflater.from(requireContext())
         book.forType(type).forEach { cat ->
-            val chip = inflater.inflate(R.layout.item_category_chip, group, false) as com.google.android.material.chip.Chip
+            val chip = ItemCategoryChipBinding.inflate(inflater, group, false).root
             chip.id = View.generateViewId()
             chip.text = cat.name
             chip.chipIcon = ContextCompat.getDrawable(requireContext(), TransactionUi.iconRes(cat.id))
