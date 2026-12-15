@@ -29,9 +29,10 @@ import com.example.spendly.domain.transaction.TxCategory
 import com.example.spendly.presentation.common.MoneyInput
 import com.example.spendly.utils.NavigationHelper
 import java.time.LocalDate
+import com.example.spendly.utils.HasBottomToolbar
 
 /** Ngân sách tháng này: tổng ngân sách và hạn mức theo từng danh mục, tính từ giao dịch thật. */
-class BudgetFragment : Fragment() {
+class BudgetFragment : Fragment(), HasBottomToolbar {
 
     private var _binding: FragmentBudgetBinding? = null
     private val binding get() = _binding!!
@@ -54,7 +55,7 @@ class BudgetFragment : Fragment() {
         binding.navBack.setOnClickListener { parentFragmentManager.popBackStack() }
         binding.setLimit.setOnClickListener { pickCategory() }
         binding.totalCard.setOnClickListener { editMonthly() }
-        NavigationHelper.setupBottomToolbar(binding.root, NavigationHelper.Destination.STATISTICS)
+        NavigationHelper.setupBottomToolbar(binding.viewToolbar, NavigationHelper.Destination.STATISTICS)
         render()
     }
 

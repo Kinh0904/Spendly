@@ -4,7 +4,7 @@ import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.View
 import com.example.spendly.MainActivity
-import com.example.spendly.R
+import com.example.spendly.databinding.SheetAddTransactionBinding
 import com.example.spendly.presentation.receipt.ReceiptFragment
 import com.example.spendly.presentation.voice.VoiceExpenseFragment
 import com.example.spendly.utils.NavigationHelper
@@ -14,28 +14,29 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 /**
  * Bottom sheet "Thêm giao dịch": nhập thủ công / giọng nói / quét hóa đơn.
  * Dùng chung cho nút + giữa thanh điều hướng và nút + ở khối "Thêm chi tiêu nhanh" của Trang chủ.
+ * Giao diện lấy qua ViewBinding (SheetAddTransactionBinding).
  */
 object AddTransactionSheet {
 
     fun show(host: MainActivity, origin: NavigationHelper.Destination) {
         val dialog = BottomSheetDialog(host)
-        val view = LayoutInflater.from(host).inflate(R.layout.sheet_add_transaction, null, false)
+        val binding = SheetAddTransactionBinding.inflate(LayoutInflater.from(host))
 
-        fun bind(id: Int, open: () -> Unit) {
-            view.findViewById<View>(id).setOnClickListener {
+        fun open(row: View, screen: () -> Unit) {
+            row.setOnClickListener {
                 dialog.dismiss()
-                open()
+                screen()
             }
         }
-        bind(R.id.sheet_manual) { host.navigateToFragment(ExpenseEntryFragment.newAdd(origin)) }
-        bind(R.id.sheet_voice) { host.navigateToFragment(VoiceExpenseFragment()) }
-        bind(R.id.sheet_receipt) { host.navigateToFragment(ReceiptFragment()) }
+        open(binding.sheetManual) { host.navigateToFragment(ExpenseEntryFragment.newAdd(origin)) }
+        open(binding.sheetVoice) { host.navigateToFragment(VoiceExpenseFragment()) }
+        open(binding.sheetReceipt) { host.navigateToFragment(ReceiptFragment()) }
 
-        dialog.setContentView(view)
+        dialog.setContentView(binding.root)
         dialog.setOnShowListener {
-            // Giữ góc bo của sheet Material, chỉ đổi màu nền cho khớp nền thẻ của app (sáng/tối).
-            dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
-                ?.backgroundTintList = ColorStateList.valueOf(ThemeColors.surface(host))
+            // Khung sheet của Material là view cha trực tiếp của nội dung: giữ góc bo, chỉ đổi màu nền
+            // cho khớp nền thẻ của app (sáng/tối).
+            (binding.root.parent as? View)?.backgroundTintList = ColorStateList.valueOf(ThemeColors.surface(host))
         }
         dialog.show()
     }

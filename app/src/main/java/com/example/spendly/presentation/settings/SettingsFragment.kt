@@ -26,9 +26,11 @@ import com.example.spendly.databinding.FragmentSettingsBinding
 import com.example.spendly.presentation.auth.login.LoginFragment
 import com.example.spendly.utils.SampleDataLoader
 import com.example.spendly.utils.ThemeManager
+import com.example.spendly.utils.HasBottomToolbar
+import com.example.spendly.utils.NavigationHelper
 import androidx.activity.result.contract.ActivityResultContracts
 
-class SettingsFragment : Fragment() {
+class SettingsFragment : Fragment(), HasBottomToolbar {
 
     private var _binding: FragmentSettingsBinding? = null
     private val binding get() = _binding!!
@@ -50,10 +52,7 @@ class SettingsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        com.example.spendly.utils.NavigationHelper.setupBottomToolbar(
-            binding.root,
-            com.example.spendly.utils.NavigationHelper.Destination.SETTINGS
-        )
+        NavigationHelper.setupBottomToolbar(binding.viewToolbar, NavigationHelper.Destination.SETTINGS, binding.settingsScroll)
         setupThemeSelector()
         setupAccentSelector()
         setupShortcutListeners()

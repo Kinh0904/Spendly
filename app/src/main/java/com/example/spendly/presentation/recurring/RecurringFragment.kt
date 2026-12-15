@@ -35,9 +35,10 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.UUID
+import com.example.spendly.utils.HasBottomToolbar
 
 /** Quản lý các khoản thu/chi lặp lại hằng tháng (tiền nhà, internet, lương...). Mở từ Cài đặt. */
-class RecurringFragment : Fragment() {
+class RecurringFragment : Fragment(), HasBottomToolbar {
 
     private var _binding: FragmentRecurringBinding? = null
     private val binding get() = _binding!!
@@ -61,7 +62,7 @@ class RecurringFragment : Fragment() {
         }
         userId = user.id
         book = CategoryRepository.getInstance(requireContext()).load(userId)
-        NavigationHelper.setupBottomToolbar(binding.root, NavigationHelper.Destination.SETTINGS)
+        NavigationHelper.setupBottomToolbar(binding.viewToolbar, NavigationHelper.Destination.SETTINGS)
         binding.navBack.setOnClickListener { parentFragmentManager.popBackStack() }
         binding.btnAdd.setOnClickListener { showForm(null) }
         render()
