@@ -3,6 +3,7 @@ package com.example.spendly.data.transaction
 import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
+import com.example.spendly.data.remote.RemoteTransactionClient
 import com.example.spendly.data.transaction.TransactionDbHelper.Companion.COL_AMOUNT
 import com.example.spendly.data.transaction.TransactionDbHelper.Companion.COL_CATEGORY
 import com.example.spendly.data.transaction.TransactionDbHelper.Companion.COL_CREATED
@@ -28,11 +29,23 @@ import java.time.LocalDate
 class TransactionRepository private constructor(context: Context) {
 
     private val helper = TransactionDbHelper(context)
+    private val remote = RemoteTransactionClient(context)
 
     /** @return id mới của dòng vừa thêm, hoặc -1 nếu lỗi. */
     fun add(tx: Transaction): Long {
         val values = toValues(tx).apply { put(COL_CREATED, System.currentTimeMillis()) }
-        return helper.writableDatabase.insert(TABLE, null, values)
+        val localId = helper.writableDatabase.insert(TABLE, null, values)
+        if (localId != -1L) {
+            remote.create(tx.copy(id = localId)) { serverId ->
+                if (serverId != null && serverId != localId) {
+                    val idValues = ContentValues().apply { put(COL_ID, serverId) }
+                    helper.writableDatabase.update(
+                        TABLE, idValues, "$COL_ID = ? AND $COL_USER = ?", arrayOf(localId.toString(), tx.userId),
+                    )
+                }
+            }
+        }
+        return localId
     }
 
     /** Thêm nhiều giao dịch trong một transaction SQLite (nhanh hơn nhiều so với thêm từng dòng); trả về số dòng đã thêm. */
@@ -132,6 +145,48 @@ class TransactionRepository private constructor(context: Context) {
         worth = Worth.fromDb(c.getString(c.getColumnIndexOrThrow(COL_WORTH))),
         worthReasons = c.getString(c.getColumnIndexOrThrow(COL_WORTH_REASONS)),
     )
+
+    fun syncOnLogin(userId: String, onDone: () -> Unit) {
+        remote.fetchAll { serverList ->
+            if (serverList == null) {
+                onDone()
+                return@fetchAll
+            }
+            if (serverList.isNotEmpty()) {
+                replaceAllFromServer(userId, serverList)
+                onDone()
+            } else {
+                val localList = getAll(userId)
+                if (localList.isNotEmpty()) {
+                    remote.syncBatch(localList) { synced ->
+                        if (synced != null) replaceAllFromServer(userId, synced)
+                        onDone()
+                    }
+                } else {
+                    onDone()
+                }
+            }
+        }
+    }
+
+    private fun replaceAllFromServer(userId: String, list: List<Transaction>) {
+        val db = helper.writableDatabase
+        db.beginTransaction()
+        try {
+            db.delete(TABLE, "$COL_USER = ?", arrayOf(userId))
+            val now = System.currentTimeMillis()
+            for (tx in list) {
+                val values = toValues(tx).apply {
+                    put(COL_ID, tx.id)
+                    put(COL_CREATED, now)
+                }
+                db.insert(TABLE, null, values)
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
 
     companion object {
         @Volatile

@@ -1,20 +1,27 @@
 package com.example.spendly.data.transaction
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import com.example.spendly.data.remote.RemoteBudgetClient
+import com.example.spendly.data.remote.RemoteSessionStore
+import java.util.concurrent.Executors
 
-/** Ngân sách tháng của từng tài khoản, lưu bằng SharedPreferences riêng của ứng dụng. */
+/** Ngân sách tháng và hạn mức danh mục của từng tài khoản (offline-first + đồng bộ SQL Server). */
 class BudgetStore private constructor(context: Context) {
 
-    private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val appContext = context.applicationContext
+    private val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val executor = Executors.newSingleThreadExecutor()
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     /** Ngân sách tháng (đồng); null nếu người dùng chưa đặt. */
     fun getMonthly(userId: String): Long? =
         if (prefs.contains(key(userId))) prefs.getLong(key(userId), 0L).takeIf { it > 0L } else null
 
     fun setMonthly(userId: String, amount: Long?) {
-        prefs.edit().apply {
-            if (amount == null || amount <= 0L) remove(key(userId)) else putLong(key(userId), amount)
-        }.apply()
+        saveMonthlyLocal(userId, amount)
+        pushToServerAsync(userId)
     }
 
     /** Hạn mức theo danh mục (đồng/tháng): categoryId -> số tiền. Chỉ gồm hạn mức > 0. */
@@ -34,7 +41,8 @@ class BudgetStore private constructor(context: Context) {
     fun setCategoryLimit(userId: String, categoryId: String, amount: Long?) {
         val map = LinkedHashMap(getCategoryLimits(userId))
         if (amount == null || amount <= 0L) map.remove(categoryId) else map[categoryId] = amount
-        saveLimits(userId, map)
+        saveLimitsLocal(userId, map)
+        pushToServerAsync(userId)
     }
 
     /** Khi xóa danh mục: bỏ hạn mức của nó. */
@@ -43,9 +51,59 @@ class BudgetStore private constructor(context: Context) {
     /** Xóa ngân sách và mọi hạn mức của tài khoản (dùng khi "xóa dữ liệu"). */
     fun clear(userId: String) {
         prefs.edit().remove(key(userId)).remove(limitsKey(userId)).apply()
+        pushToServerAsync(userId)
     }
 
-    private fun saveLimits(userId: String, map: Map<String, Long>) {
+    /**
+     * Đồng bộ ngay khi đăng nhập:
+     * - Nếu server có dữ liệu -> server làm chuẩn, ghi đè local.
+     * - Nếu server chưa có gì nhưng local có -> đẩy local lên server (migrate từ offline).
+     */
+    fun syncOnLogin(userId: String, onDone: () -> Unit = {}) {
+        val token = RemoteSessionStore.getToken(appContext)
+        if (token.isNullOrBlank()) {
+            mainHandler.post(onDone)
+            return
+        }
+
+        executor.execute {
+            try {
+                val remote = RemoteBudgetClient.fetchBudgets(appContext, token)
+                if (remote != null) {
+                    val serverHasData = remote.monthlyBudget != null || remote.categoryLimits.isNotEmpty()
+                    if (serverHasData) {
+                        saveMonthlyLocal(userId, remote.monthlyBudget)
+                        saveLimitsLocal(userId, remote.categoryLimits)
+                    } else {
+                        val localMonthly = getMonthly(userId)
+                        val localLimits = getCategoryLimits(userId)
+                        if (localMonthly != null || localLimits.isNotEmpty()) {
+                            RemoteBudgetClient.pushBudgets(appContext, token, localMonthly, localLimits)
+                        }
+                    }
+                }
+            } finally {
+                mainHandler.post(onDone)
+            }
+        }
+    }
+
+    private fun pushToServerAsync(userId: String) {
+        val token = RemoteSessionStore.getToken(appContext) ?: return
+        val monthly = getMonthly(userId)
+        val limits = getCategoryLimits(userId)
+        executor.execute {
+            RemoteBudgetClient.pushBudgets(appContext, token, monthly, limits)
+        }
+    }
+
+    private fun saveMonthlyLocal(userId: String, amount: Long?) {
+        prefs.edit().apply {
+            if (amount == null || amount <= 0L) remove(key(userId)) else putLong(key(userId), amount)
+        }.apply()
+    }
+
+    private fun saveLimitsLocal(userId: String, map: Map<String, Long>) {
         prefs.edit().apply {
             if (map.isEmpty()) remove(limitsKey(userId))
             else putString(limitsKey(userId), map.entries.joinToString(";") { "${it.key}=${it.value}" })

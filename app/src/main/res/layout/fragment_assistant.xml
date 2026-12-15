@@ -1,6 +1,268 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/spendly_bg">
- <LinearLayout android:id="@+id/assistant_header" android:layout_width="0dp" android:layout_height="wrap_content" android:gravity="center_vertical" android:padding="14dp" app:layout_constraintTop_toTopOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"><TextView android:id="@+id/nav_back" android:layout_width="40dp" android:layout_height="46dp" android:gravity="center" android:text="‹" android:textSize="30sp"/><TextView android:layout_width="42dp" android:layout_height="42dp" android:layout_marginHorizontal="5dp" android:background="?attr/colorPrimaryContainer" android:gravity="center" android:text="✧" android:textColor="?attr/colorPrimary" android:textSize="23sp"/><LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Trợ lý Spendly" android:textColor="@color/spendly_text" android:textSize="20sp" android:textStyle="bold"/><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Trả lời từ dữ liệu của bạn · dựa trên quy tắc, không dùng AI" android:textColor="@color/spendly_muted" android:textSize="11sp"/></LinearLayout></LinearLayout>
- <ScrollView android:id="@+id/chat_scroll" android:layout_width="0dp" android:layout_height="0dp" android:fillViewport="true" android:paddingHorizontal="16dp" android:paddingBottom="12dp" app:layout_constraintTop_toBottomOf="@id/assistant_header" app:layout_constraintBottom_toTopOf="@id/composer" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"><TextView android:id="@+id/assistant_greeting" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:background="@color/spendly_surface" android:padding="12dp" android:text="Mình là trợ lý Spendly. Bạn có thể hỏi về chi tiêu của mình, hoặc nói thẳng một khoản chi để mình tạo bản nháp." android:textColor="@color/spendly_text" android:textSize="14sp"/><TextView android:id="@+id/ask_expense" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:background="?attr/colorPrimaryContainer" android:padding="12dp" android:text="Trưa nay ăn bún bò 45k" android:textColor="?attr/colorOnPrimaryContainer" android:textSize="13sp"/><TextView android:id="@+id/ask_most" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:background="@color/spendly_surface" android:padding="12dp" android:text="Tháng này tôi chi nhiều nhất ở đâu?" android:textColor="@color/spendly_text" android:textSize="13sp"/><TextView android:id="@+id/ask_budget" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@color/spendly_surface" android:padding="12dp" android:text="Còn bao nhiêu ngân sách?" android:textColor="@color/spendly_text" android:textSize="13sp"/><TextView android:id="@+id/ask_tips" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@color/spendly_surface" android:padding="12dp" android:text="Gợi ý tiết kiệm" android:textColor="@color/spendly_text" android:textSize="13sp"/><LinearLayout android:id="@+id/chat_messages" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/><com.google.android.material.card.MaterialCardView android:id="@+id/draft_card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:visibility="gone" app:cardBackgroundColor="@color/spendly_surface" app:cardCornerRadius="18dp" app:cardElevation="0dp"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp"><TextView android:id="@+id/draft_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:textColor="@color/spendly_text" android:textSize="18sp" android:textStyle="bold"/><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"><com.google.android.material.button.MaterialButton android:id="@+id/edit_draft" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:text="Sửa"/><com.google.android.material.button.MaterialButton android:id="@+id/save_draft" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:text="Lưu" app:backgroundTint="?attr/colorPrimary" android:textColor="?attr/colorOnPrimary"/></LinearLayout></LinearLayout></com.google.android.material.card.MaterialCardView></LinearLayout></ScrollView>
- <LinearLayout android:id="@+id/composer" android:layout_width="0dp" android:layout_height="wrap_content" android:gravity="center_vertical" android:padding="12dp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"><EditText android:id="@+id/message_input" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:background="@color/spendly_surface" android:hint="Hỏi hoặc nói khoản chi…" android:inputType="text" android:imeOptions="actionSend" android:textColor="@color/spendly_text" android:paddingHorizontal="14dp"/><com.google.android.material.button.MaterialButton android:id="@+id/send_message" android:layout_width="52dp" android:layout_height="48dp" android:text="↑" app:backgroundTint="?attr/colorPrimary" android:textColor="?attr/colorOnPrimary" app:cornerRadius="24dp"/></LinearLayout>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_liquid_glass_canvas"
+    android:clipToPadding="false">
+
+ <!-- Frosted Glass Header -->
+ <LinearLayout
+     android:id="@+id/assistant_header"
+     android:layout_width="0dp"
+     android:layout_height="wrap_content"
+     android:background="@drawable/bg_glass_header"
+     android:elevation="2dp"
+     android:gravity="center_vertical"
+     android:paddingHorizontal="14dp"
+     android:paddingVertical="12dp"
+     app:layout_constraintEnd_toEndOf="parent"
+     app:layout_constraintStart_toStartOf="parent"
+     app:layout_constraintTop_toTopOf="parent">
+
+  <TextView
+      android:id="@+id/nav_back"
+      android:layout_width="40dp"
+      android:layout_height="40dp"
+      android:background="@drawable/bg_glass_chip"
+      android:gravity="center"
+      android:text="‹"
+      android:textColor="@color/spendly_text"
+      android:textSize="26sp" />
+
+  <TextView
+      android:layout_width="42dp"
+      android:layout_height="42dp"
+      android:layout_marginStart="10dp"
+      android:layout_marginEnd="10dp"
+      android:background="@drawable/bg_glass_icon_badge"
+      android:gravity="center"
+      android:text="✧"
+      android:textColor="?attr/colorPrimary"
+      android:textSize="22sp" />
+
+  <LinearLayout
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_weight="1"
+      android:orientation="vertical">
+
+   <TextView
+       android:layout_width="wrap_content"
+       android:layout_height="wrap_content"
+       android:text="Trợ lý Spendly"
+       android:textColor="@color/spendly_text"
+       android:textSize="18sp"
+       android:textStyle="bold" />
+
+   <TextView
+       android:layout_width="wrap_content"
+       android:layout_height="wrap_content"
+       android:text="Trợ lý tài chính AI · Dữ liệu thời gian thực"
+       android:textColor="@color/spendly_muted"
+       android:textSize="11sp" />
+  </LinearLayout>
+ </LinearLayout>
+
+ <!-- Chat Content -->
+ <ScrollView
+     android:id="@+id/chat_scroll"
+     android:layout_width="0dp"
+     android:layout_height="0dp"
+     android:clipToPadding="false"
+     android:fillViewport="true"
+     android:paddingHorizontal="16dp"
+     android:paddingTop="8dp"
+     android:paddingBottom="16dp"
+     android:scrollbars="none"
+     app:layout_constraintBottom_toTopOf="@id/composer"
+     app:layout_constraintEnd_toEndOf="parent"
+     app:layout_constraintStart_toStartOf="parent"
+     app:layout_constraintTop_toBottomOf="@id/assistant_header">
+
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:orientation="vertical">
+
+   <TextView
+       android:id="@+id/assistant_greeting"
+       android:layout_width="match_parent"
+       android:layout_height="wrap_content"
+       android:layout_marginTop="12dp"
+       android:background="@drawable/bg_glass_card"
+       android:elevation="2dp"
+       android:lineSpacingMultiplier="1.25"
+       android:padding="16dp"
+       android:text="Mình là trợ lý Spendly. Bạn có thể hỏi về chi tiêu của mình, hoặc nói thẳng một khoản chi để mình tạo bản nháp."
+       android:textColor="@color/spendly_text"
+       android:textSize="14sp" />
+
+   <TextView
+       android:id="@+id/ask_expense"
+       android:layout_width="wrap_content"
+       android:layout_height="wrap_content"
+       android:layout_marginTop="14dp"
+       android:background="@drawable/bg_glass_chip_accent"
+       android:paddingHorizontal="16dp"
+       android:paddingVertical="10dp"
+       android:text="✦  Trưa nay ăn bún bò 45k"
+       android:textColor="?attr/colorPrimary"
+       android:textSize="13sp"
+       android:textStyle="bold" />
+
+   <TextView
+       android:id="@+id/ask_most"
+       android:layout_width="wrap_content"
+       android:layout_height="wrap_content"
+       android:layout_marginTop="8dp"
+       android:background="@drawable/bg_glass_chip"
+       android:paddingHorizontal="16dp"
+       android:paddingVertical="10dp"
+       android:text="Tháng này tôi chi nhiều nhất ở đâu?"
+       android:textColor="@color/spendly_text"
+       android:textSize="13sp" />
+
+   <TextView
+       android:id="@+id/ask_budget"
+       android:layout_width="wrap_content"
+       android:layout_height="wrap_content"
+       android:layout_marginTop="8dp"
+       android:background="@drawable/bg_glass_chip"
+       android:paddingHorizontal="16dp"
+       android:paddingVertical="10dp"
+       android:text="Còn bao nhiêu ngân sách?"
+       android:textColor="@color/spendly_text"
+       android:textSize="13sp" />
+
+   <TextView
+       android:id="@+id/ask_tips"
+       android:layout_width="wrap_content"
+       android:layout_height="wrap_content"
+       android:layout_marginTop="8dp"
+       android:background="@drawable/bg_glass_chip"
+       android:paddingHorizontal="16dp"
+       android:paddingVertical="10dp"
+       android:text="Gợi ý tiết kiệm"
+       android:textColor="@color/spendly_text"
+       android:textSize="13sp" />
+
+   <LinearLayout
+       android:id="@+id/chat_messages"
+       android:layout_width="match_parent"
+       android:layout_height="wrap_content"
+       android:layout_marginTop="12dp"
+       android:orientation="vertical" />
+
+   <com.google.android.material.card.MaterialCardView
+       android:id="@+id/draft_card"
+       android:layout_width="match_parent"
+       android:layout_height="wrap_content"
+       android:layout_marginTop="12dp"
+       android:visibility="gone"
+       app:cardBackgroundColor="@color/glass_surface_strong"
+       app:cardCornerRadius="22dp"
+       app:cardElevation="3dp"
+       app:strokeColor="@color/glass_stroke"
+       app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+     <TextView
+         android:id="@+id/draft_text"
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
+         android:layout_marginBottom="12dp"
+         android:textColor="@color/spendly_text"
+         android:textSize="17sp"
+         android:textStyle="bold" />
+
+     <LinearLayout
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+         android:orientation="horizontal">
+
+      <com.google.android.material.button.MaterialButton
+          android:id="@+id/edit_draft"
+          style="@style/Widget.Material3.Button.OutlinedButton"
+          android:layout_width="0dp"
+          android:layout_height="46dp"
+          android:layout_marginEnd="8dp"
+          android:layout_weight="1"
+          android:insetTop="0dp"
+          android:insetBottom="0dp"
+          android:text="Sửa"
+          android:textColor="@color/spendly_text"
+          app:cornerRadius="23dp"
+          app:strokeColor="@color/glass_stroke" />
+
+      <com.google.android.material.button.MaterialButton
+          android:id="@+id/save_draft"
+          android:layout_width="0dp"
+          android:layout_height="46dp"
+          android:layout_weight="1"
+          android:insetTop="0dp"
+          android:insetBottom="0dp"
+          android:text="Lưu"
+          android:textColor="?attr/colorOnPrimary"
+          app:backgroundTint="?attr/colorPrimary"
+          app:cornerRadius="23dp" />
+     </LinearLayout>
+    </LinearLayout>
+   </com.google.android.material.card.MaterialCardView>
+  </LinearLayout>
+ </ScrollView>
+
+ <!-- Floating Liquid Glass Composer Dock -->
+ <LinearLayout
+     android:id="@+id/composer"
+     android:layout_width="0dp"
+     android:layout_height="wrap_content"
+     android:layout_marginHorizontal="14dp"
+     android:layout_marginBottom="12dp"
+     android:background="@drawable/bg_glass_composer"
+     android:elevation="8dp"
+     android:gravity="center_vertical"
+     android:paddingStart="16dp"
+     android:paddingTop="6dp"
+     android:paddingEnd="6dp"
+     android:paddingBottom="6dp"
+     app:layout_constraintBottom_toBottomOf="parent"
+     app:layout_constraintEnd_toEndOf="parent"
+     app:layout_constraintStart_toStartOf="parent">
+
+  <EditText
+      android:id="@+id/message_input"
+      android:layout_width="0dp"
+      android:layout_height="44dp"
+      android:layout_weight="1"
+      android:background="@android:color/transparent"
+      android:hint="Hỏi hoặc nói khoản chi…"
+      android:imeOptions="actionSend"
+      android:inputType="text"
+      android:paddingEnd="8dp"
+      android:textColor="@color/spendly_text"
+      android:textColorHint="@color/spendly_muted"
+      android:textSize="14sp" />
+
+  <com.google.android.material.button.MaterialButton
+      android:id="@+id/send_message"
+      android:layout_width="44dp"
+      android:layout_height="44dp"
+      android:insetLeft="0dp"
+      android:insetTop="0dp"
+      android:insetRight="0dp"
+      android:insetBottom="0dp"
+      android:padding="0dp"
+      android:text="↑"
+      android:textColor="?attr/colorOnPrimary"
+      android:textSize="18sp"
+      app:backgroundTint="?attr/colorPrimary"
+      app:cornerRadius="22dp" />
+ </LinearLayout>
+
 </androidx.constraintlayout.widget.ConstraintLayout>

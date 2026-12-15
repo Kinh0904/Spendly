@@ -196,6 +196,13 @@ class AuthRepository(
     }
 
     @Synchronized
+    fun saveRemoteSession(account: UserAccount, remember: Boolean) {
+        val updated = store.loadAccounts().filterNot { it.id == account.id } + account
+        store.saveAccounts(updated)
+        sessionUserId = account.id
+        store.setPersistedSessionId(if (remember) account.id else null)
+    }
+    @Synchronized
     fun logout() {
         sessionUserId = null
         store.setPersistedSessionId(null)

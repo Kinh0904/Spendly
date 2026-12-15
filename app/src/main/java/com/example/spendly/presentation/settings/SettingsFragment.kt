@@ -12,7 +12,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import com.example.spendly.R
@@ -29,6 +28,7 @@ import com.example.spendly.utils.SampleDataLoader
 import com.example.spendly.utils.ThemeManager
 import com.example.spendly.utils.HasBottomToolbar
 import com.example.spendly.utils.NavigationHelper
+import androidx.activity.result.contract.ActivityResultContracts
 
 class SettingsFragment : Fragment(), HasBottomToolbar {
 
