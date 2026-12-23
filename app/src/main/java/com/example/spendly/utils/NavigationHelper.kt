@@ -7,6 +7,10 @@ import com.example.spendly.presentation.history.HistoryFragment
 import com.example.spendly.presentation.home.HomeFragment
 import com.example.spendly.presentation.settings.SettingsFragment
 import com.example.spendly.presentation.statistics.StatisticsFragment
+import com.example.spendly.presentation.category.CategoryFragment
+import com.example.spendly.presentation.transaction.add.BudgetFragment
+import com.example.spendly.presentation.assistant.AssistantFragment
+import com.example.spendly.presentation.receipt.ReceiptFragment
 import com.example.spendly.presentation.transaction.add.ExpenseEntryFragment
 import com.example.spendly.presentation.voice.VoiceExpenseFragment
 
