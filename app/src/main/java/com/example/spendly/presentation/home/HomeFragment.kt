@@ -29,7 +29,6 @@ import com.example.spendly.utils.NavigationHelper
 import com.example.spendly.MainActivity
 import com.example.spendly.presentation.review.ExpenseReviewFragment
 import com.example.spendly.presentation.transaction.add.BudgetFragment
-import com.example.spendly.presentation.receipt.ReceiptFragment
 import com.example.spendly.presentation.voice.VoiceExpenseFragment
 
 class HomeFragment : Fragment() {
