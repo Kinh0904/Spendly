@@ -114,6 +114,13 @@ class ExpenseEntryFragment : Fragment() {
         binding.etAmount.addTextChangedListener(MoneyTextWatcher(binding.etAmount) {
             binding.tvAmountError.visibility = View.GONE
         })
+        binding.etTitle.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                binding.etTitle.error = null
+            }
+        })
         binding.btnTypeExpense.setOnClickListener { selectType(TransactionType.EXPENSE) }
         binding.btnTypeIncome.setOnClickListener { selectType(TransactionType.INCOME) }
         binding.tvDate.setOnClickListener { pickDate() }
@@ -231,24 +238,30 @@ class ExpenseEntryFragment : Fragment() {
 
     private fun save() {
         val result = TransactionValidator.validate(
-            binding.etAmount.text.toString(),
-            binding.etTitle.text.toString(),
-            binding.etNote.text.toString(),
-            date,
-            today,
+            amountInput = binding.etAmount.text.toString(),
+            title = binding.etTitle.text.toString(),
+            note = binding.etNote.text.toString(),
+            date = date,
+            today = today,
+            categoryId = categoryId,
+            type = type,
+            book = book,
         )
         if (!result.isValid) {
             showErrors(result.errors)
             return
         }
-        val category = book.byIdOrOther(categoryId, type)
+        val category = book.byId(categoryId)?.takeIf { it.type == type } ?: run {
+            Toast.makeText(requireContext(), "Danh mục không hợp lệ với loại thu/chi đã chọn", Toast.LENGTH_LONG).show()
+            return
+        }
         val tx = Transaction(
             id = editingId,
             userId = userId,
             type = type,
             amount = result.amount!!,
             categoryId = category.id,
-            title = TransactionValidator.resolveTitle(result.title, category),
+            title = result.title,
             note = result.note,
             date = date,
             worth = if (type == TransactionType.EXPENSE) keepWorth else Worth.NONE,
@@ -277,10 +290,21 @@ class ExpenseEntryFragment : Fragment() {
             binding.tvAmountError.visibility = View.VISIBLE
             binding.etAmount.requestFocus()
         }
+
+        val titleErr = when {
+            TxFormError.TITLE_EMPTY in errors -> "Vui lòng nhập nội dung giao dịch"
+            TxFormError.TITLE_TOO_LONG in errors -> getString(R.string.entry_err_title)
+            else -> null
+        }
+        if (titleErr != null) {
+            binding.etTitle.error = titleErr
+            if (amountMsg == null) binding.etTitle.requestFocus()
+        }
+
         val other = when {
-            TxFormError.DATE_TOO_FAR in errors -> R.string.entry_err_date
-            TxFormError.TITLE_TOO_LONG in errors -> R.string.entry_err_title
-            TxFormError.NOTE_TOO_LONG in errors -> R.string.entry_err_note
+            TxFormError.CATEGORY_INVALID in errors -> "Danh mục không hợp lệ với loại thu/chi đã chọn"
+            TxFormError.DATE_TOO_FAR in errors -> getString(R.string.entry_err_date)
+            TxFormError.NOTE_TOO_LONG in errors -> getString(R.string.entry_err_note)
             else -> null
         }
         if (other != null) Toast.makeText(requireContext(), other, Toast.LENGTH_LONG).show()
