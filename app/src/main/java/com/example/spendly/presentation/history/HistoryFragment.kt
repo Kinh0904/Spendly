@@ -28,6 +28,8 @@ import com.example.spendly.domain.transaction.TransactionFilter
 import com.example.spendly.domain.transaction.TransactionType
 import com.example.spendly.domain.transaction.TypeFilter
 import com.example.spendly.domain.transaction.Worth
+import com.example.spendly.presentation.transaction.TransactionActions
+import com.example.spendly.presentation.transaction.TransactionActions.mark
 import com.example.spendly.presentation.transaction.TransactionUi
 import com.example.spendly.presentation.transaction.add.ExpenseEntryFragment
 import com.example.spendly.utils.NavigationHelper
@@ -42,9 +44,10 @@ class HistoryFragment : Fragment(), HasBottomToolbar {
     private var allTransactions: List<Transaction> = emptyList()
     private var book: CategoryBook = CategoryBook.DEFAULT
     private var typeFilter = TypeFilter.ALL
-    private val adapter = TransactionAdapter { tx ->
-        (activity as? MainActivity)?.navigateToFragment(ExpenseEntryFragment.newEdit(tx.id))
-    }
+    private val adapter = TransactionAdapter(
+        onClick = { tx -> (activity as? MainActivity)?.navigateToFragment(ExpenseEntryFragment.newEdit(tx.id)) },
+        onLong = { tx -> mark(tx) },
+    )
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -75,7 +78,16 @@ class HistoryFragment : Fragment(), HasBottomToolbar {
         })
         render()
     }
-    //Trình lọc theo nội dung
+    private fun mark(tx: Transaction) {
+        val user = AuthRepository.getInstance(requireContext()).currentUser() ?: return
+        TransactionActions.mark(requireContext(), user.id, tx) { reload() }
+    }
+
+    private fun reload() {
+        val user = AuthRepository.getInstance(requireContext()).currentUser() ?: return
+        allTransactions = TransactionRepository.getInstance(requireContext()).getAll(user.id)
+        render()
+    }
     private fun setupFilters() {
         binding.btnFilterAll.setOnClickListener { selectFilter(TypeFilter.ALL) }
         binding.btnFilterExpense.setOnClickListener { selectFilter(TypeFilter.EXPENSE) }
@@ -127,8 +139,10 @@ class HistoryFragment : Fragment(), HasBottomToolbar {
         _binding = null
     }
 
-    class TransactionAdapter(private val onClick: (Transaction) -> Unit) :
-        RecyclerView.Adapter<TransactionAdapter.ViewHolder>() {
+    class TransactionAdapter(
+        private val onClick: (Transaction) -> Unit,
+        private val onLong: (Transaction) -> Unit = {},
+    ) : RecyclerView.Adapter<TransactionAdapter.ViewHolder>() {
 
         private var items: List<Transaction> = emptyList()
         var book: CategoryBook = CategoryBook.DEFAULT
@@ -143,6 +157,7 @@ class HistoryFragment : Fragment(), HasBottomToolbar {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
             val binding = ItemTransactionBinding.inflate(LayoutInflater.from(parent.context), parent, false)
             return ViewHolder(binding)
+
         }
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
@@ -157,7 +172,9 @@ class HistoryFragment : Fragment(), HasBottomToolbar {
             b.ivTxIcon.setImageResource(TransactionUi.iconRes(cat.id))
             b.ivTxIcon.imageTintList = ColorStateList.valueOf(Color.parseColor(cat.colorHex))
             b.ivTxIcon.backgroundTintList = ColorStateList.valueOf(TransactionUi.softColor(cat.colorHex))
-            b.root.setOnClickListener { onClick(tx) }
+            b.root.setOnClickListener { onClick(tx)
+                b.root.setOnLongClickListener { onLong(tx); true
+                }}
         }
 
         override fun getItemCount() = items.size

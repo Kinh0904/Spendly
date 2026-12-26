@@ -12,10 +12,28 @@ import com.example.spendly.domain.transaction.Transaction
 import com.example.spendly.domain.transaction.TransactionType
 import com.example.spendly.domain.transaction.TransactionValidator
 import java.time.LocalDate
+import androidx.appcompat.app.AlertDialog
+import com.example.spendly.domain.transaction.Worth
 
 /** Các thao tác dùng chung cho nhiều màn hình: lưu nhanh một giao dịch và cảnh báo vượt hạn mức. */
 object TransactionActions {
-
+    fun mark(context: Context, userId: String, tx: Transaction, onDone: () -> Unit) {
+        if (tx.type != TransactionType.EXPENSE) {
+            Toast.makeText(context, "Chỉ đánh dấu được khoản chi", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val ws = listOf(Worth.GOOD, Worth.OKAY, Worth.REGRET, Worth.NONE)
+        val names = ws.map { if (it == Worth.NONE) "Bỏ đánh dấu" else it.label }.toTypedArray()
+        AlertDialog.Builder(context)
+            .setTitle(tx.title)
+            .setItems(names) { _, i ->
+                val w = ws[i]
+                val reasons = if (w == Worth.NONE) emptyList() else tx.reasonList
+                if (TransactionRepository.getInstance(context).setReview(userId, tx.id, w, reasons)) onDone()
+                else Toast.makeText(context, "Không lưu được, vui lòng thử lại", Toast.LENGTH_LONG).show()
+            }
+            .show()
+    }
     /**
      * Lưu một giao dịch đã được người dùng xác nhận (từ giọng nói / trợ lý).
      * @return giao dịch đã lưu (có id), hoặc null nếu số tiền/ngày không hợp lệ hoặc lỗi ghi.
