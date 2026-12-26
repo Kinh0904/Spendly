@@ -207,8 +207,13 @@ class AuthRepository(
         sessionUserId = null
         store.setPersistedSessionId(null)
     }
+    fun activeUserId(): String = currentUser()?.id ?: GUEST_USER_ID
+
+
 
     companion object {
+        const val GUEST_USER_ID = "guest_local"
+
         @Volatile
         private var instance: AuthRepository? = null
 

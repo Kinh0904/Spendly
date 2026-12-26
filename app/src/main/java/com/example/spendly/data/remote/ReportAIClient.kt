@@ -19,6 +19,7 @@ class ReportAiClient(context: Context) {
     interface Callback {
         fun onSuccess(answer: String)
         fun onError(message: String)
+        fun onQuotaExceeded(message: String) {}
     }
 
     private val appContext = context.applicationContext
@@ -30,10 +31,13 @@ class ReportAiClient(context: Context) {
         question: String,
         reportData: JSONObject,
         history: List<ChatHistoryItem> = emptyList(),
+        isGuest: Boolean = false,
         callback: Callback
     ) {
         val baseUrl = ReportAiConfig.getBaseUrl(appContext)
         val apiKey = ReportAiConfig.getApiKey(appContext)
+        val token = RemoteSessionStore.getToken(appContext)
+        val deviceId = if (isGuest) AiGuestQuotaStore.getOrCreateDeviceId(appContext) else null
 
         executor.execute {
             var connection: HttpURLConnection? = null
@@ -47,6 +51,12 @@ class ReportAiClient(context: Context) {
                     setRequestProperty("Content-Type", "application/json; charset=UTF-8")
                     setRequestProperty("X-API-Key", apiKey)
                     setRequestProperty("ngrok-skip-browser-warning", "true")
+                    if (!isGuest && !token.isNullOrBlank()) {
+                        setRequestProperty("Authorization", "Bearer $token")
+                    }
+                    if (!deviceId.isNullOrBlank()) {
+                        setRequestProperty("X-Device-Id", deviceId)
+                    }
                 }
 
                 val historyArray = JSONArray().apply {
@@ -77,11 +87,19 @@ class ReportAiClient(context: Context) {
                 }
                 val responseText = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
 
-                if (statusCode in 200..299) {
-                    val answer = JSONObject(responseText).getString("answer")
-                    mainHandler.post { callback.onSuccess(answer) }
-                } else {
-                    mainHandler.post { callback.onError("Lỗi server ($statusCode): $responseText") }
+                when {
+                    statusCode in 200..299 -> {
+                        val answer = JSONObject(responseText).getString("answer")
+                        mainHandler.post { callback.onSuccess(answer) }
+                    }
+                    statusCode == 403 || statusCode == 429 -> {
+                        mainHandler.post {
+                            callback.onQuotaExceeded("Bạn đã dùng hết lượt AI miễn phí.")
+                        }
+                    }
+                    else -> {
+                        mainHandler.post { callback.onError("Lỗi server ($statusCode): $responseText") }
+                    }
                 }
             } catch (e: Exception) {
                 mainHandler.post { callback.onError(e.message ?: "Không kết nối được AI server") }

@@ -71,8 +71,11 @@ class LoginFragment : Fragment() {
         binding.tvForgot.setOnClickListener {
             (activity as? MainActivity)?.navigateToFragment(ForgotPasswordFragment())
         }
+        val returnToAssistant = arguments?.getBoolean(ARG_RETURN_TO_ASSISTANT) == true
         binding.tvGoRegister.setOnClickListener {
-            (activity as? MainActivity)?.navigateToFragment(RegisterFragment())
+            (activity as? MainActivity)?.navigateToFragment(
+                RegisterFragment.newInstance(returnToAssistant)
+            )
         }
     }
 
@@ -124,13 +127,20 @@ class LoginFragment : Fragment() {
                 is RemoteAuthClient.RemoteAuthOutcome.Success -> {
                     authRepository.saveRemoteSession(outcome.user, remember)
                     RemoteSessionStore.saveToken(appCtx, outcome.accessToken)
-                    val appCtx = requireContext().applicationContext
-                    TransactionRepository.getInstance(appCtx).syncOnLogin(outcome.user.id) {
+                    val txRepo = TransactionRepository.getInstance(appCtx)
+                    txRepo.migrateGuestData(outcome.user.id)
+                    txRepo.syncOnLogin(outcome.user.id) {
                         BudgetStore.getInstance(appCtx).syncOnLogin(outcome.user.id) {
                             CategoryRepository.getInstance(appCtx).syncOnLogin(outcome.user.id) {
                                 if (!isAdded) return@syncOnLogin
                                 hideKeyboard()
-                                (activity as? MainActivity)?.navigateToFragment(HomeFragment())
+                                val returnToAssistant = arguments?.getBoolean(ARG_RETURN_TO_ASSISTANT) == true
+                                val target = if (returnToAssistant) {
+                                    com.example.spendly.presentation.assistant.AssistantFragment()
+                                } else {
+                                    HomeFragment()
+                                }
+                                (activity as? MainActivity)?.navigateToFragment(target)
                             }
                         }
                     }
@@ -171,13 +181,22 @@ class LoginFragment : Fragment() {
         private const val ARG_IDENTIFIER = "arg_identifier"
         private const val ARG_JUST_REGISTERED = "arg_just_registered"
         private const val ARG_JUST_RESET = "arg_just_reset"
+        private const val ARG_RETURN_TO_ASSISTANT = "arg_return_to_assistant"
+
+        fun forAssistant(): LoginFragment = LoginFragment().apply {
+            arguments = bundleOf(ARG_RETURN_TO_ASSISTANT to true)
+        }
 
         fun afterReset(email: String): LoginFragment = LoginFragment().apply {
             arguments = bundleOf(ARG_IDENTIFIER to email, ARG_JUST_RESET to true)
         }
 
-        fun afterRegistration(email: String): LoginFragment = LoginFragment().apply {
-            arguments = bundleOf(ARG_IDENTIFIER to email, ARG_JUST_REGISTERED to true)
+        fun afterRegistration(email: String, returnToAssistant: Boolean = false): LoginFragment = LoginFragment().apply {
+            arguments = bundleOf(
+                ARG_IDENTIFIER to email,
+                ARG_JUST_REGISTERED to true,
+                ARG_RETURN_TO_ASSISTANT to returnToAssistant,
+            )
         }
     }
 }
