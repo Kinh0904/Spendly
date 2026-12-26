@@ -75,7 +75,7 @@ class HistoryFragment : Fragment(), HasBottomToolbar {
         })
         render()
     }
-
+    //Trình lọc theo nội dung
     private fun setupFilters() {
         binding.btnFilterAll.setOnClickListener { selectFilter(TypeFilter.ALL) }
         binding.btnFilterExpense.setOnClickListener { selectFilter(TypeFilter.EXPENSE) }
@@ -91,7 +91,7 @@ class HistoryFragment : Fragment(), HasBottomToolbar {
         stylePill(binding.btnFilterAll, typeFilter == TypeFilter.ALL)
         stylePill(binding.btnFilterExpense, typeFilter == TypeFilter.EXPENSE)
         stylePill(binding.btnFilterIncome, typeFilter == TypeFilter.INCOME)
-
+        //Ô nhập
         val query = binding.etSearch.text?.toString().orEmpty()
         val shown = TransactionFilter.apply(allTransactions, typeFilter, query, book)
         adapter.submit(shown)

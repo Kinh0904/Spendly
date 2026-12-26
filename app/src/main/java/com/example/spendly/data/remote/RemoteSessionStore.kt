@@ -20,4 +20,6 @@ object RemoteSessionStore {
         context.applicationContext
             .getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             .getString(KEY_ACCESS_TOKEN, null)
+
+    fun isLoggedIn(context: Context): Boolean = !getToken(context).isNullOrBlank()
 }

@@ -6,27 +6,24 @@ enum class TypeFilter { ALL, EXPENSE, INCOME }
 object TransactionFilter {
 
     fun apply(
-        list: List<Transaction>,
+        source: List<Transaction>,
         filter: TypeFilter,
         query: String,
         book: CategoryBook = CategoryBook.DEFAULT,
     ): List<Transaction> {
         val q = normalize(query)
-        return list.filter { tx ->
+        return source.filter { tx ->
             val typeOk = when (filter) {
                 TypeFilter.ALL -> true
                 TypeFilter.EXPENSE -> tx.type == TransactionType.EXPENSE
                 TypeFilter.INCOME -> tx.type == TransactionType.INCOME
             }
-            typeOk && (q.isEmpty() || matches(tx, q, book))
-        }
-    }
+            if(!typeOk) return@filter false
+            if(q.isEmpty()) return@filter true
 
-    private fun matches(tx: Transaction, q: String, book: CategoryBook): Boolean {
-        val categoryName = book.byId(tx.categoryId)?.name ?: ""
-        return normalize(tx.title).contains(q) ||
-            normalize(tx.note).contains(q) ||
-            normalize(categoryName).contains(q)
+            val categoryName = book.byId(tx.categoryId)?.name ?: ""
+            normalize(tx.title).contains(q) || normalize(tx.note).contains(q) || normalize(categoryName).contains(q)
+        }
     }
 
     /** Bỏ dấu tiếng Việt và hoa/thường để gõ "an uong" vẫn tìm ra "Ăn uống". */
