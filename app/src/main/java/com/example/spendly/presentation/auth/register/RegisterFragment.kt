@@ -113,8 +113,9 @@ class RegisterFragment : Fragment() {
             when (outcome) {
                 is RemoteAuthClient.RemoteAuthOutcome.Success -> {
                     hideKeyboard()
+                    val returnToAssistant = arguments?.getBoolean(ARG_RETURN_TO_ASSISTANT) == true
                     (activity as? MainActivity)?.navigateToFragment(
-                        LoginFragment.afterRegistration(outcome.user.email),
+                        LoginFragment.afterRegistration(outcome.user.email, returnToAssistant),
                     )
                 }
                 is RemoteAuthClient.RemoteAuthOutcome.Failure ->
@@ -147,9 +148,18 @@ class RegisterFragment : Fragment() {
 
     private fun goToLogin() {
         hideKeyboard()
-        (activity as? MainActivity)?.navigateToFragment(LoginFragment())
+        val returnToAssistant = arguments?.getBoolean(ARG_RETURN_TO_ASSISTANT) == true
+        (activity as? MainActivity)?.navigateToFragment(
+            if (returnToAssistant) LoginFragment.forAssistant() else LoginFragment()
+        )
     }
+    companion object {
+        private const val ARG_RETURN_TO_ASSISTANT = "arg_return_to_assistant"
 
+        fun newInstance(returnToAssistant: Boolean = false): RegisterFragment = RegisterFragment().apply {
+            arguments = androidx.core.os.bundleOf(ARG_RETURN_TO_ASSISTANT to returnToAssistant)
+        }
+    }
     private fun hideKeyboard() {
         val window = activity?.window ?: return
         WindowCompat.getInsetsController(window, binding.root).hide(WindowInsetsCompat.Type.ime())

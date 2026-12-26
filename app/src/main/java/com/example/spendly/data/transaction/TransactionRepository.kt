@@ -31,12 +31,14 @@ class TransactionRepository private constructor(context: Context) {
 
     private val helper = TransactionDbHelper(context)
     private val remote = RemoteTransactionClient(context)
+    private val appContext = context.applicationContext
+
 
     /** @return id mới của dòng vừa thêm, hoặc -1 nếu lỗi. */
     fun add(tx: Transaction): Long {
         val values = toValues(tx).apply { put(COL_CREATED, System.currentTimeMillis()) }
         val localId = helper.writableDatabase.insert(TABLE, null, values)
-        if (localId != -1L) {
+        if (localId != -1L && com.example.spendly.data.remote.RemoteSessionStore.isLoggedIn(appContext)) {
             remote.create(tx.copy(id = localId)) { serverId ->
                 if (serverId != null && serverId != localId) {
                     runCatching {
@@ -161,6 +163,15 @@ class TransactionRepository private constructor(context: Context) {
             list
         }
 
+    /** Chuyển các giao dịch đã tạo ở chế độ khách sang userId vừa đăng nhập. */
+    fun migrateGuestData(newUserId: String): Int {
+        val guestId = com.example.spendly.data.auth.AuthRepository.GUEST_USER_ID
+        if (newUserId == guestId) return 0
+        val values = ContentValues().apply { put(COL_USER, newUserId) }
+        return helper.writableDatabase.update(
+            TABLE, values, "$COL_USER = ?", arrayOf(guestId),
+        )
+    }
     fun syncOnLogin(userId: String, onDone: () -> Unit) {
         remote.fetchAll { serverList ->
             if (serverList == null) {

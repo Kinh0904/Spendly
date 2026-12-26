@@ -103,7 +103,7 @@ class HistoryFragment : Fragment(), HasBottomToolbar {
         stylePill(binding.btnFilterAll, typeFilter == TypeFilter.ALL)
         stylePill(binding.btnFilterExpense, typeFilter == TypeFilter.EXPENSE)
         stylePill(binding.btnFilterIncome, typeFilter == TypeFilter.INCOME)
-
+        //Ô nhập
         val query = binding.etSearch.text?.toString().orEmpty()
         val shown = TransactionFilter.apply(allTransactions, typeFilter, query, book)
         adapter.submit(shown)

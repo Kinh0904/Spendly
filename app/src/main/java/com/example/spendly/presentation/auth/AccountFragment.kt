@@ -30,8 +30,16 @@ class AccountFragment : Fragment(), HasBottomToolbar {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         repo = AuthRepository.getInstance(requireContext())
+
+        if (repo.currentUser() == null) {
+            (activity as? com.example.spendly.MainActivity)
+                ?.navigateToFragment(com.example.spendly.presentation.auth.login.LoginFragment())
+            return
+        }
+
         NavigationHelper.setupBottomToolbar(binding.viewToolbar, NavigationHelper.Destination.SETTINGS)
         binding.navBack.setOnClickListener { parentFragmentManager.popBackStack() }
+
 
         // Không điền lại khi xoay màn hình: EditText tự khôi phục nội dung người dùng đang sửa dở.
         if (savedInstanceState == null) {

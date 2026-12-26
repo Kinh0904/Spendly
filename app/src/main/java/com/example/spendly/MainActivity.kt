@@ -50,15 +50,20 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
+        // Vào thẳng Trang chủ (hỗ trợ cả chế độ khách lẫn đã đăng nhập).
+        DailyCheckWorker.schedule(this)
+        if (savedInstanceState == null) {
+            navigateToFragment(HomeFragment())
+        }
         // Chưa đăng nhập thì vào màn hình đăng nhập, đã đăng nhập (và chọn "Lưu đăng nhập") thì vào thẳng Trang chủ.
-        val loggedIn = AuthRepository.getInstance(this).currentUser() != null
+        /*val loggedIn = AuthRepository.getInstance(this).currentUser() != null
         DailyCheckWorker.schedule(this) // việc nền mỗi ngày: giao dịch định kỳ + nhắc nhở (KEEP: không tạo trùng)
         if (savedInstanceState == null) {
             navigateToFragment(if (loggedIn) HomeFragment() else LoginFragment())
         } else if (!loggedIn && !isAuthScreenShowing()) {
             // Tiến trình bị hệ thống thu hồi: phiên không lưu sẽ mất, không để lộ màn hình bên trong.
             navigateToFragment(LoginFragment())
-        }
+        }*/
     }
 
     /** Bong bóng chat AI nổi trên các tab chính; chạm để mở trợ lý. Ẩn ở màn hình đăng nhập và các màn hình phụ. */
