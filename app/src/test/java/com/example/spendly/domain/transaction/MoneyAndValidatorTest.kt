@@ -38,24 +38,52 @@ class MoneyAndValidatorTest {
     }
 
     @Test fun validatorAcceptsGoodInput() {
-        val r = TransactionValidator.validate("45.000", "  Ăn sáng ", "", today, today)
-        assertTrue(r.isValid); assertEquals(45000L, r.amount); assertEquals("Ăn sáng", r.title)
+        val expense = TransactionValidator.validate("45.000", "  Ăn sáng ", "", today, today, "food", TransactionType.EXPENSE)
+        assertTrue(expense.isValid)
+        assertEquals(45000L, expense.amount)
+        assertEquals("Ăn sáng", expense.title)
+
+        val income = TransactionValidator.validate("5.000.000", "Lương tháng", "", today, today, "salary", TransactionType.INCOME)
+        assertTrue(income.isValid)
+        assertEquals(5_000_000L, income.amount)
     }
 
-    @Test fun validatorRejectsEmptyOrZeroAmount() {
-        assertTrue(TxFormError.AMOUNT_EMPTY in TransactionValidator.validate("", "", "", today, today).errors)
-        assertTrue(TxFormError.AMOUNT_EMPTY in TransactionValidator.validate("abc", "", "", today, today).errors)
-        assertTrue(TxFormError.AMOUNT_INVALID in TransactionValidator.validate("0", "", "", today, today).errors)
-        assertTrue(TxFormError.AMOUNT_INVALID in TransactionValidator.validate("999999999999999", "", "", today, today).errors)
+    @Test fun validatorRejectsEmptyZeroOrNegativeAmount() {
+        assertTrue(TxFormError.AMOUNT_EMPTY in TransactionValidator.validate("", "Ăn trưa", "", today, today, "food", TransactionType.EXPENSE).errors)
+        assertTrue(TxFormError.AMOUNT_EMPTY in TransactionValidator.validate("abc", "Ăn trưa", "", today, today, "food", TransactionType.EXPENSE).errors)
+        assertTrue(TxFormError.AMOUNT_INVALID in TransactionValidator.validate("0", "Ăn trưa", "", today, today, "food", TransactionType.EXPENSE).errors)
+        assertTrue(TxFormError.AMOUNT_INVALID in TransactionValidator.validate("-50000", "Ăn trưa", "", today, today, "food", TransactionType.EXPENSE).errors)
+        assertTrue(TxFormError.AMOUNT_INVALID in TransactionValidator.validate("999999999999999", "Ăn trưa", "", today, today, "food", TransactionType.EXPENSE).errors)
+    }
+
+    @Test fun validatorRejectsBlankTitle() {
+        val empty = TransactionValidator.validate("45000", "", "", today, today, "food", TransactionType.EXPENSE)
+        val spaces = TransactionValidator.validate("45000", "   ", "", today, today, "food", TransactionType.EXPENSE)
+        assertFalse(empty.isValid)
+        assertTrue(TxFormError.TITLE_EMPTY in empty.errors)
+        assertFalse(spaces.isValid)
+        assertTrue(TxFormError.TITLE_EMPTY in spaces.errors)
+    }
+
+    @Test fun validatorRejectsInvalidOrWrongTypeCategory() {
+        val emptyCat = TransactionValidator.validate("45000", "Ăn trưa", "", today, today, "", TransactionType.EXPENSE)
+        val unknownCat = TransactionValidator.validate("45000", "Ăn trưa", "", today, today, "khong_ton_tai", TransactionType.EXPENSE)
+        val incomeCatForExpense = TransactionValidator.validate("45000", "Ăn trưa", "", today, today, "salary", TransactionType.EXPENSE)
+        val expenseCatForIncome = TransactionValidator.validate("5000000", "Lương", "", today, today, "food", TransactionType.INCOME)
+
+        assertTrue(TxFormError.CATEGORY_INVALID in emptyCat.errors)
+        assertTrue(TxFormError.CATEGORY_INVALID in unknownCat.errors)
+        assertTrue(TxFormError.CATEGORY_INVALID in incomeCatForExpense.errors)
+        assertTrue(TxFormError.CATEGORY_INVALID in expenseCatForIncome.errors)
     }
 
     @Test fun validatorChecksLengthsAndDate() {
         val longTitle = "a".repeat(61)
         val longNote = "b".repeat(201)
-        val r = TransactionValidator.validate("10", longTitle, longNote, today.plusDays(400), today)
+        val r = TransactionValidator.validate("10", longTitle, longNote, today.plusDays(400), today, "food", TransactionType.EXPENSE)
         assertEquals(setOf(TxFormError.TITLE_TOO_LONG, TxFormError.NOTE_TOO_LONG, TxFormError.DATE_TOO_FAR), r.errors)
         assertFalse(r.isValid)
-        assertTrue(TransactionValidator.validate("10", "a".repeat(60), "b".repeat(200), today.plusDays(366), today).isValid)
+        assertTrue(TransactionValidator.validate("10", "a".repeat(60), "b".repeat(200), today.plusDays(366), today, "food", TransactionType.EXPENSE).isValid)
     }
 
     @Test fun emptyTitleFallsBackToCategoryName() {
